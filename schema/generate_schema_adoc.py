@@ -10,6 +10,7 @@ Usage:
 
 import json
 import argparse
+import re
 from pathlib import Path
 
 SCRIPT_DIR = Path(__file__).parent
@@ -27,7 +28,8 @@ SUB_FIELD_ORDER = {
     'StudyVariableGroup': ['name', 'description', 'type', 'datatype', 'unit',
                            'study_variable_refs'],
     'MsRun': ['location', 'instrument_ref', 'format', 'id_format',
-              'fragmentation_method', 'scan_polarity', 'hash', 'hash_method', 'parameters'],
+              'fragmentation_method', 'scan_polarity', 'hash', 'hash_method', 'usi_identifier',
+              'parameters'],
     'Assay': ['name', 'custom', 'external_uri', 'sample_ref', 'ms_run_ref',
               'protocol_refs', 'parameters'],
 }
@@ -47,6 +49,17 @@ DISPLAY_NAME_OVERRIDES = {
     'opt': 'opt_{identifier}_*',
 }
 
+# MTD fields whose requirement depends on the file's profile (see the
+# "Metadata fields whose requirement depends on the profile" section of the
+# specification). Their Mandatory entry is "Conditional" instead of True/False.
+PROFILE_CONDITIONAL_FIELDS = {
+    'quantification_method',
+    'small_molecule-quantification_unit',
+    'small_molecule_feature-quantification_unit',
+    'id_confidence_measure',
+    'database',
+}
+
 # Fields in SML/SMF/SME that are NOT nullable despite having anyOf with null
 NON_NULLABLE_FIELDS = {
     'sml_id', 'smf_id', 'sme_id',
@@ -64,7 +77,8 @@ def load_schema(schema_file: Path) -> dict:
 
 def make_anchor(name: str) -> str:
     """Convert a field name to an AsciiDoc anchor (lowercase, no brackets)."""
-    anchor = name.replace('[1-n]', '1-n')
+    # [n] is mapped to the pre-#129 '1-n' anchor so existing links keep working.
+    anchor = name.replace('[n]', '1-n')
     anchor = anchor.replace('[', '').replace(']', '')
     anchor = anchor.replace('{', '').replace('}', '')
     anchor = anchor.replace('*', '')
@@ -180,6 +194,13 @@ def is_mandatory(prop: dict) -> bool:
     return prop.get('validation_policy', {}).get('required') is True
 
 
+def mandatory_label(prop: dict, conditional: bool = False) -> str:
+    """Return the value of the Mandatory row: True, False or Conditional."""
+    if conditional:
+        return 'Conditional, depends on the profile (see Profiles)'
+    return 'True' if is_mandatory(prop) else 'False'
+
+
 def field_is_nullable(prop: dict, prop_name: str) -> bool:
     """Determine nullability for SML/SMF/SME fields."""
     if prop_name in NON_NULLABLE_FIELDS:
@@ -191,7 +212,16 @@ def field_is_nullable(prop: dict, prop_name: str) -> bool:
 def get_description(prop: dict) -> str:
     """Return the property description, cleaned up."""
     desc = prop.get('description', '').strip()
+    desc = _HTML_ANCHOR_RE.sub(r'\g<url>[\g<text>]', desc)
     return desc or '_No description available._'
+
+
+# Schema descriptions occasionally contain HTML links; AsciiDoc escapes them
+# and they would be rendered literally, so convert to URL[text] macros.
+_HTML_ANCHOR_RE = re.compile(
+    r"""<a\s+href\s*=\s*(['"])(?P<url>[^'"]+)\1\s*>(?P<text>.*?)</a>""",
+    re.IGNORECASE | re.DOTALL,
+)
 
 
 def get_regex_pattern(prop: dict) -> str:
@@ -310,12 +340,13 @@ def write_field_entry(
     show_nullable: bool = False,
     prop_key: str = '',
     anchor_prefix: str = '',
+    conditional: bool = False,
 ):
     """Append the AsciiDoc block for a single field to *lines*."""
     anchor = (anchor_prefix + '-' if anchor_prefix else '') + make_anchor(field_name)
     desc = get_description(prop)
     type_str = get_type_string(prop)
-    mandatory = is_mandatory(prop)
+    mandatory = mandatory_label(prop, conditional)
     pattern = get_regex_pattern(prop)
     examples = get_examples(prop)
     nullable = field_is_nullable(prop, prop_key or field_name)
@@ -339,6 +370,10 @@ def write_field_entry(
     # separators by Asciidoctor.js inside an "a"| table cell.
     if pattern and 'Regex' in type_str:
         lines.append(f'|*Type* a|{type_str}')
+        # Blank line required: "Regex" directly above "----" is parsed by
+        # Asciidoctor as a two-line section title (underline length ±1),
+        # which leaves the closing "----" as an unterminated listing block.
+        lines.append('')
         lines.append('----')
         lines.append(pattern)
         lines.append('----')
@@ -346,7 +381,7 @@ def write_field_entry(
         lines.append(f'|*Type* |{type_str}')
 
     # Mandatory
-    lines.append(f'|*Mandatory* |{"True" if mandatory else "False"}')
+    lines.append(f'|*Mandatory* |{mandatory}')
 
     # Nullable (SML/SMF/SME sections only)
     if show_nullable:
@@ -354,7 +389,7 @@ def write_field_entry(
 
     # Example
     if examples:
-        key = field_name.replace('[1-n]', '[1]').replace('{identifier}', 'global').replace('*', 'cv_value')
+        key = field_name.replace('[n]', '[1]').replace('{identifier}', 'global').replace('*', 'cv_value')
         lines.append('|*Example* a|')
         # Use ---- (listing block) rather than .... (literal block): Asciidoctor.js
         # correctly protects pipe characters from being interpreted as table cell
@@ -394,7 +429,7 @@ def process_nested_object(
     """Process a metadata field that expands to a complex indexed object.
 
     When the object has an ``object_level_value`` property, that property becomes
-    the top-level entry (e.g., ``sample[1-n]`` for the sample name).  When no
+    the top-level entry (e.g., ``sample[n]`` for the sample name).  When no
     such property exists (e.g., Instrument, MsRun), no top-level entry is written
     and only sub-fields are emitted.
     """
@@ -422,17 +457,29 @@ def process_nested_object(
             merged['examples'] = ref_def['examples']
         elif sub_prop.get('examples'):
             merged['examples'] = sub_prop['examples']
-        merged['validation_policy'] = sub_prop.get(
-            'validation_policy', meta_prop.get('validation_policy', {})
-        )
+        # Pattern etc. come from the value sub-field, but whether the element
+        # must be reported at all is defined on the Metadata property: the
+        # sub-field's requirement only applies once the element is present.
+        merged['validation_policy'] = {
+            **sub_prop.get('validation_policy', meta_prop.get('validation_policy', {})),
+            'required': meta_prop.get('validation_policy', {}).get('required'),
+        }
+        conditional = meta_field_name in PROFILE_CONDITIONAL_FIELDS
         write_field_entry(
-            lines, f'{meta_field_name}[1-n]', merged, 'MTD', schema_defs,
-            prop_key=meta_field_name,
+            lines, f'{meta_field_name}[n]', merged, 'MTD', schema_defs,
+            prop_key=meta_field_name, conditional=conditional,
         )
-    elif ref_def.get('description'):
+    else:
         # No indexed top-level value (e.g. Instrument, MsRun): emit the object description
-        # as a section preamble so readers know what the sub-fields belong to.
-        lines.append(ref_def['description'])
+        # as a section preamble so readers know what the sub-fields belong to, and
+        # state whether the element itself must be reported.
+        if ref_def.get('description'):
+            lines.append(ref_def['description'])
+            lines.append('')
+        if is_mandatory(meta_prop):
+            lines.append(f'At least one `{meta_field_name}[n]` MUST be reported.')
+        else:
+            lines.append(f'`{meta_field_name}[n]` is optional and MAY be reported any number of times.')
         lines.append('')
 
     # Determine sub-field iteration order: use explicit spec order if defined,
@@ -456,17 +503,17 @@ def process_nested_object(
             continue
 
         # If the sub-field is a genuinely indexed list (e.g. species[1],
-        # scan_polarity[1], custom[1]), add a [1-n] suffix. Bar-separated value
+        # scan_polarity[1], custom[1]), add a [n] suffix. Bar-separated value
         # lists (list_concatenation_str set, e.g. assay_refs, ms_run_refs,
         # study_variable_refs) are a single field whose value is the "|"-joined
-        # list, so they must NOT get a trailing [1-n].
+        # list, so they must NOT get a trailing [n].
         is_sub_list = any(
             a.get('type') == 'array' for a in sub_prop.get('anyOf', [])
         )
         if is_sub_list and not sub_prop.get('list_concatenation_str'):
-            sub_field_name = f'{meta_field_name}[1-n]-{sub_name}[1-n]'
+            sub_field_name = f'{meta_field_name}[n]-{sub_name}[n]'
         else:
-            sub_field_name = f'{meta_field_name}[1-n]-{sub_name}'
+            sub_field_name = f'{meta_field_name}[n]-{sub_name}'
 
         write_field_entry(
             lines, sub_field_name, sub_prop, 'MTD', schema_defs,
@@ -489,7 +536,8 @@ def write_mtd_section(lines: list, schema: dict):
     lines.append(
         'The metadata section provides additional information about the dataset(s) '
         'reported in the mzTab file. All fields in the metadata section are optional '
-        'apart from those noted as mandatory. The fields in the metadata section MUST '
+        'apart from those noted as mandatory; fields marked as conditional are '
+        'mandatory only in some profiles. The fields in the metadata section MUST '
         'be reported in the order listed below. The field name and value MUST be '
         'separated by a tab character.'
     )
@@ -498,7 +546,7 @@ def write_mtd_section(lines: list, schema: dict):
     # Explicit ordering to match the specification document section order.
     # Each entry is either:
     #   ('direct', field_name)              – a plain scalar/parameter field
-    #   ('direct_list', field_name)         – a plain repeatable field using [1-n]
+    #   ('direct_list', field_name)         – a plain repeatable field using [n]
     #   ('nested', field_name, def_name)    – expands to indexed sub-fields
     #   ('noindex', field_name)             – repeatable but NOT indexed (colunit-*)
     mtd_order = [
@@ -565,16 +613,25 @@ def write_mtd_section(lines: list, schema: dict):
         if prop.get('ignore', False):
             continue
 
+        conditional = field_name in PROFILE_CONDITIONAL_FIELDS
+
         if kind == 'direct':
-            write_field_entry(lines, field_name, prop, 'MTD', defs, prop_key=field_name)
+            write_field_entry(
+                lines, field_name, prop, 'MTD', defs, prop_key=field_name,
+                conditional=conditional,
+            )
 
         elif kind == 'direct_list':
             write_field_entry(
-                lines, f'{field_name}[1-n]', prop, 'MTD', defs, prop_key=field_name
+                lines, f'{field_name}[n]', prop, 'MTD', defs, prop_key=field_name,
+                conditional=conditional,
             )
 
         elif kind == 'noindex':
-            write_field_entry(lines, field_name, prop, 'MTD', defs, prop_key=field_name)
+            write_field_entry(
+                lines, field_name, prop, 'MTD', defs, prop_key=field_name,
+                conditional=conditional,
+            )
 
         elif kind == 'nested':
             def_name = entry[2]
@@ -582,7 +639,8 @@ def write_mtd_section(lines: list, schema: dict):
                 process_nested_object(lines, field_name, prop, defs[def_name], defs)
             else:
                 write_field_entry(
-                    lines, f'{field_name}[1-n]', prop, 'MTD', defs, prop_key=field_name
+                    lines, f'{field_name}[n]', prop, 'MTD', defs, prop_key=field_name,
+                    conditional=conditional,
                 )
 
 
@@ -685,7 +743,9 @@ def main():
         ':toclevels: 3',
         ':numbered:',
         '',
-        '== Field Reference',
+        # Inline anchor: gen-docs.sh strips everything before the first '== '
+        # line, so a block anchor on the line above would be lost.
+        '== [[field-reference]]Field Reference',
         '',
         'This document provides a reference for all fields defined in the mzTab-M format, '
         'organised by section and ordered by mzTab-M section hierarchy. '
@@ -693,7 +753,7 @@ def main():
         '',
         'To read this reference quickly, keep the following conventions in mind:',
         '',
-        '* `[1-n]` indicates a repeatable field with an index that should be replaced with a concrete number such as `[1]`.',
+        '* `[n]` indicates a repeatable field with an index that should be replaced with a concrete number such as `[1]`.',
         '* `Parameter` values follow the mzTab syntax `[CV label, accession, name, value]` and empty fields stay empty.',
         '* Mandatory means the field MUST be present in a conforming mzTab file; optional fields MAY be omitted.',
         '* In the table-based sections, missing values SHOULD be represented as `null`.',
@@ -796,52 +856,52 @@ def main():
     )
 
     examples = {
-        'instrument[1-n]-name': 'MTD\tinstrument[1]-name\t[MS, MS:1001911, Q Exactive, ]',
-        'instrument[1-n]-source': 'MTD\tinstrument[1]-source\t[MS, MS:1000073, electrospray ionization, ]',
-        'instrument[1-n]-analyzer[1-n]': 'MTD\tinstrument[1]-analyzer[1]\t[MS, MS:1000484, orbitrap, ]',
-        'instrument[1-n]-detector': 'MTD\tinstrument[1]-detector\t[MS, MS:1000253, electron multiplier, ]',
-        'software[1-n]-setting[1-n]': 'MTD\tsoftware[1]-setting[1]\tMass tolerance = 5 ppm',
-        'contact[1-n]-name': 'MTD\tcontact[1]-name\tJane D. Doe',
-        'contact[1-n]-affiliation': 'MTD\tcontact[1]-affiliation\tUniversity of Example',
-        'contact[1-n]-email': 'MTD\tcontact[1]-email\tjane.doe@example.org',
-        'contact[1-n]-orcid': 'MTD\tcontact[1]-orcid\t0000-0002-1825-0097',
+        'instrument[n]-name': 'MTD\tinstrument[1]-name\t[MS, MS:1001911, Q Exactive, ]',
+        'instrument[n]-source': 'MTD\tinstrument[1]-source\t[MS, MS:1000073, electrospray ionization, ]',
+        'instrument[n]-analyzer[n]': 'MTD\tinstrument[1]-analyzer[1]\t[MS, MS:1000484, orbitrap, ]',
+        'instrument[n]-detector': 'MTD\tinstrument[1]-detector\t[MS, MS:1000253, electron multiplier, ]',
+        'software[n]-setting[n]': 'MTD\tsoftware[1]-setting[1]\tMass tolerance = 5 ppm',
+        'contact[n]-name': 'MTD\tcontact[1]-name\tJane D. Doe',
+        'contact[n]-affiliation': 'MTD\tcontact[1]-affiliation\tUniversity of Example',
+        'contact[n]-email': 'MTD\tcontact[1]-email\tjane.doe@example.org',
+        'contact[n]-orcid': 'MTD\tcontact[1]-orcid\t0000-0002-1825-0097',
         'quantification_method': 'MTD\tquantification_method\t[MS, MS:1001834, LC-MS label-free quantitation analysis, ]',
-        'sample[1-n]-species[1-n]': 'MTD\tsample[1]-species[1]\t[NCBITaxon, NCBITaxon:9606, Homo sapiens, ]',
-        'sample[1-n]-tissue[1-n]': 'MTD\tsample[1]-tissue[1]\t[BTO, BTO:0000131, blood plasma, ]',
-        'sample[1-n]-cell_type[1-n]': 'MTD\tsample[1]-cell_type[1]\t[CL, CL:0000084, T cell, ]',
-        'sample[1-n]-disease[1-n]': 'MTD\tsample[1]-disease[1]\t[DOID, DOID:9352, type 2 diabetes mellitus, ]',
-        'sample[1-n]-description': 'MTD\tsample[1]-description\tHuman plasma sample from a healthy control donor',
-        'sample[1-n]-custom[1-n]': 'MTD\tsample[1]-custom[1]\tSample preparation batch A',
-        'ms_run[1-n]-location': 'MTD\tms_run[1]-location\tfile:///data/run01.mzML',
-        'ms_run[1-n]-instrument_ref': 'MTD\tms_run[1]-instrument_ref\tinstrument[1]',
-        'ms_run[1-n]-format': 'MTD\tms_run[1]-format\t[MS, MS:1000584, mzML format, ]',
-        'ms_run[1-n]-id_format': 'MTD\tms_run[1]-id_format\t[MS, MS:1001530, mzML unique identifier, ]',
-        'ms_run[1-n]-fragmentation_method[1-n]': 'MTD\tms_run[1]-fragmentation_method[1]\t[MS, MS:1000133, collision-induced dissociation, ]',
-        'ms_run[1-n]-scan_polarity[1-n]': 'MTD\tms_run[1]-scan_polarity[1]\t[MS, MS:1000130, positive scan, ]',
-        'ms_run[1-n]-hash': 'MTD\tms_run[1]-hash\tsha256:34f2d1f2f0e7c5d8a3b6c4d7e8f9a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7',
-        'ms_run[1-n]-hash_method': 'MTD\tms_run[1]-hash_method\t[MS, MS:1003151, SHA-256, ]',
-        'assay[1-n]-custom[1-n]': 'MTD\tassay[1]-custom[1]\ttechnical replicate 1',
-        'assay[1-n]-external_uri': 'MTD\tassay[1]-external_uri\thttps://example.org/assays/001',
-        'assay[1-n]-sample_ref': 'MTD\tassay[1]-sample_ref\tsample[1]',
-        'assay[1-n]-ms_run_ref': 'MTD\tassay[1]-ms_run_ref\tms_run[1]',
-        'study_variable[1-n]-assay_refs': 'MTD\tstudy_variable[1]-assay_refs\tassay[1]|assay[2]',
-        'study_variable[1-n]-description': 'MTD\tstudy_variable[1]-description\tFemale subjects at day 0',
-        'study_variable[1-n]-average_function': 'MTD\tstudy_variable[1]-average_function\t[MS, MS:1002962, mean, ]',
-        'study_variable[1-n]-variation_function': 'MTD\tstudy_variable[1]-variation_function\t[STATO, STATO:0000237, standard deviation, ]',
-        'study_variable_group[1-n]-description': 'MTD\tstudy_variable_group[1]-description\tBiological sex of the donor',
-        'study_variable_group[1-n]-type': 'MTD\tstudy_variable_group[1]-type\t[STATO, STATO:0000252, categorical variable, ]',
-        'study_variable_group[1-n]-unit': 'MTD\tstudy_variable_group[1]-unit\t[UO, UO:0000033, day, ]',
-        'protocol[1-n]-name': 'MTD\tprotocol[1]-name\tSample preparation',
-        'protocol[1-n]-type': 'MTD\tprotocol[1]-type\t[MSIO, MSIO:0000141, metabolite extraction, ]',
-        'protocol[1-n]-description': 'MTD\tprotocol[1]-description\tProteins were precipitated with cold methanol and the supernatant was collected.',
-        'protocol[1-n]-parameters': 'MTD\tprotocol[1]-parameters\t[, , solvent composition, methanol:water 8:2]',
-        'cv[1-n]-label': 'MTD\tcv[1]-label\tMS',
-        'cv[1-n]-full_name': 'MTD\tcv[1]-full_name\tPSI-MS controlled vocabulary',
-        'cv[1-n]-version': 'MTD\tcv[1]-version\t4.1.195',
-        'cv[1-n]-uri': 'MTD\tcv[1]-uri\thttps://github.com/HUPO-PSI/psi-ms-CV',
-        'database[1-n]-prefix': 'MTD\tdatabase[1]-prefix\tCHEBI',
-        'database[1-n]-version': 'MTD\tdatabase[1]-version\t2025-04-17',
-        'database[1-n]-uri': 'MTD\tdatabase[1]-uri\thttps://www.ebi.ac.uk/chebi/'
+        'sample[n]-species[n]': 'MTD\tsample[1]-species[1]\t[NCBITaxon, NCBITaxon:9606, Homo sapiens, ]',
+        'sample[n]-tissue[n]': 'MTD\tsample[1]-tissue[1]\t[BTO, BTO:0000131, blood plasma, ]',
+        'sample[n]-cell_type[n]': 'MTD\tsample[1]-cell_type[1]\t[CL, CL:0000084, T cell, ]',
+        'sample[n]-disease[n]': 'MTD\tsample[1]-disease[1]\t[DOID, DOID:9352, type 2 diabetes mellitus, ]',
+        'sample[n]-description': 'MTD\tsample[1]-description\tHuman plasma sample from a healthy control donor',
+        'sample[n]-custom[n]': 'MTD\tsample[1]-custom[1]\tSample preparation batch A',
+        'ms_run[n]-location': 'MTD\tms_run[1]-location\tfile:///data/run01.mzML',
+        'ms_run[n]-instrument_ref': 'MTD\tms_run[1]-instrument_ref\tinstrument[1]',
+        'ms_run[n]-format': 'MTD\tms_run[1]-format\t[MS, MS:1000584, mzML format, ]',
+        'ms_run[n]-id_format': 'MTD\tms_run[1]-id_format\t[MS, MS:1001530, mzML unique identifier, ]',
+        'ms_run[n]-fragmentation_method[n]': 'MTD\tms_run[1]-fragmentation_method[1]\t[MS, MS:1000133, collision-induced dissociation, ]',
+        'ms_run[n]-scan_polarity[n]': 'MTD\tms_run[1]-scan_polarity[1]\t[MS, MS:1000130, positive scan, ]',
+        'ms_run[n]-hash': 'MTD\tms_run[1]-hash\tsha256:34f2d1f2f0e7c5d8a3b6c4d7e8f9a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7',
+        'ms_run[n]-hash_method': 'MTD\tms_run[1]-hash_method\t[MS, MS:1003151, SHA-256, ]',
+        'assay[n]-custom[n]': 'MTD\tassay[1]-custom[1]\ttechnical replicate 1',
+        'assay[n]-external_uri': 'MTD\tassay[1]-external_uri\thttps://example.org/assays/001',
+        'assay[n]-sample_ref': 'MTD\tassay[1]-sample_ref\tsample[1]',
+        'assay[n]-ms_run_ref': 'MTD\tassay[1]-ms_run_ref\tms_run[1]',
+        'study_variable[n]-assay_refs': 'MTD\tstudy_variable[1]-assay_refs\tassay[1]|assay[2]',
+        'study_variable[n]-description': 'MTD\tstudy_variable[1]-description\tFemale subjects at day 0',
+        'study_variable[n]-average_function': 'MTD\tstudy_variable[1]-average_function\t[MS, MS:1002962, mean, ]',
+        'study_variable[n]-variation_function': 'MTD\tstudy_variable[1]-variation_function\t[STATO, STATO:0000237, standard deviation, ]',
+        'study_variable_group[n]-description': 'MTD\tstudy_variable_group[1]-description\tBiological sex of the donor',
+        'study_variable_group[n]-type': 'MTD\tstudy_variable_group[1]-type\t[STATO, STATO:0000252, categorical variable, ]',
+        'study_variable_group[n]-unit': 'MTD\tstudy_variable_group[1]-unit\t[UO, UO:0000033, day, ]',
+        'protocol[n]-name': 'MTD\tprotocol[1]-name\tSample preparation',
+        'protocol[n]-type': 'MTD\tprotocol[1]-type\t[MSIO, MSIO:0000141, metabolite extraction, ]',
+        'protocol[n]-description': 'MTD\tprotocol[1]-description\tProteins were precipitated with cold methanol and the supernatant was collected.',
+        'protocol[n]-parameters': 'MTD\tprotocol[1]-parameters\t[, , solvent composition, methanol:water 8:2]',
+        'cv[n]-label': 'MTD\tcv[1]-label\tMS',
+        'cv[n]-full_name': 'MTD\tcv[1]-full_name\tPSI-MS controlled vocabulary',
+        'cv[n]-version': 'MTD\tcv[1]-version\t4.1.195',
+        'cv[n]-uri': 'MTD\tcv[1]-uri\thttps://github.com/HUPO-PSI/psi-ms-CV',
+        'database[n]-prefix': 'MTD\tdatabase[1]-prefix\tCHEBI',
+        'database[n]-version': 'MTD\tdatabase[1]-version\t2025-04-17',
+        'database[n]-uri': 'MTD\tdatabase[1]-uri\thttps://www.ebi.ac.uk/chebi/'
     }
     insert_example_blocks(lines, examples)
 
