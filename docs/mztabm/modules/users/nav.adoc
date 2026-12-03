@@ -5,3 +5,5 @@
 * xref:examples.adoc[Examples]
 * xref:guide/index.adoc[Hitchhiker's Guide]
 ** xref:guide/anatomy.adoc[Anatomy of a File]
+** xref:guide/profiles.adoc[Choosing a Profile]
+** xref:guide/workflows.adoc[Workflows]

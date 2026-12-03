@@ -63,6 +63,7 @@ Declares which tables the file contains.
 The field may be left out, for example in files written for mzTab-M 2.0, and then a validator infers the profile from the tables it finds.
 The xref:developers:specification.adoc#profiles[specification] asks new files to declare it: "New files SHOULD set `mzTab-profile` explicitly."
 The profile also decides which other metadata becomes required; the specification lists these fields in xref:developers:specification.adoc#profile-metadata-requirements[Metadata fields whose requirement depends on the profile].
+To choose the profile for your own tool, see xref:guide/profiles.adoc[].
 
 xref:developers:schema.adoc#title[`title`] and xref:developers:schema.adoc#description[`description`]::
 A short title and a longer description of the study.

@@ -112,7 +112,16 @@ class GuidePagesExistTest(unittest.TestCase):
     def test_nav_lists_guide_pages(self):
         nav = USERS_NAV.read_text(encoding="utf-8")
         self.assertIn("xref:guide/index.adoc[", nav)
-        self.assertIn("xref:guide/anatomy.adoc[", nav)
+        positions = []
+        for name in ("anatomy", "profiles", "workflows"):
+            entry = f"** xref:guide/{name}.adoc["
+            self.assertIn(entry, nav)
+            positions.append(nav.index(entry))
+        self.assertEqual(positions, sorted(positions), "guide nav entries out of order")
+
+    def test_profiles_page_has_decision_table_anchor(self):
+        text = (GUIDE_PAGES / "profiles.adoc").read_text(encoding="utf-8")
+        self.assertRegex(text, r"(?m)^\[\[decision-table\]\]\n== ")
 
 
 class GuidePageReferencesTest(unittest.TestCase):

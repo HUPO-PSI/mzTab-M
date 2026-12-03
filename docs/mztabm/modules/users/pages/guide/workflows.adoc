@@ -1,0 +1,39 @@
+= Workflows
+
+This page is a placeholder.
+It will hold one chapter for each common workflow, showing how the results of that workflow are written as an mzTab-M 2.1 file.
+Each chapter will use an example file from the https://github.com/HUPO-PSI/mzTab-M/tree/main/examples[`examples/` folder], so that every line it shows is copied from a real file, as on the xref:guide/anatomy.adoc[] page.
+To choose a profile for your tool now, see xref:guide/profiles.adoc[].
+
+== Planned chapters
+
+The list below gives each planned chapter and the example it will use.
+Where no suitable example exists yet, it says "example needed".
+
+Untargeted LC-MS::
+Feature finding, alignment and identification in untargeted LC-MS data.
+Example: https://github.com/HUPO-PSI/mzTab-M/blob/main/examples/2.1/xcms+MsIO_0.0.11_MTBLS1820_onlySMF_v2.1.mztab[`examples/2.1/xcms+MsIO_0.0.11_MTBLS1820_onlySMF_v2.1.mztab`] for feature finding (profile `M+F`, a tool export).
+For the identification step, an mzTab-M 2.1 example is needed.
+
+Targeted analysis with calibration::
+Absolute quantification against calibration standards.
+Example needed: no example file describes the calibration itself.
+
+Lipidomics::
+Lipid identification at different levels of structural detail, from precursor and fragment ions.
+Examples: https://github.com/HUPO-PSI/mzTab-M/blob/main/examples/2.1/manual_null_null_lipidomics_v2.1.mztab[`examples/2.1/manual_null_null_lipidomics_v2.1.mztab`] (profile `M+F+E`) and https://github.com/HUPO-PSI/mzTab-M/blob/main/examples/2.1/lipidcompass-script_226ea96_MTD_SML_LCS-00001-01_v2.1.mztab[`examples/2.1/lipidcompass-script_226ea96_MTD_SML_LCS-00001-01_v2.1.mztab`] (profile `M+S`).
+
+GC-MS::
+Gas chromatography with derivatization.
+This chapter will show xref:developers:schema.adoc#derivatization_agent1-n[`derivatization_agent[n\]`], the one metadata field that the anatomy example does not use.
+Example needed: no example file declares `derivatization_agent[n]`.
+The GC-MS export of MS-DIAL 4 in https://github.com/HUPO-PSI/mzTab-M/blob/main/examples/2.0/msdial_4_gcms_tms_height_mzTab.mztab[`examples/2.0/msdial_4_gcms_tms_height_mzTab.mztab`] reports derivatized (TMS) compounds, but it is an mzTab-M 2.0 tool export and does not declare the agent.
+
+DIA and other fragment-based workflows::
+Identification and quantification from fragment ions, for example in data-independent acquisition (DIA).
+Example needed.
+
+== Contributing
+
+If your tool covers one of these workflows, or one that is missing here, an example file or a chapter is welcome.
+Please comment on https://github.com/HUPO-PSI/mzTab-M/issues/84[issue #84].
