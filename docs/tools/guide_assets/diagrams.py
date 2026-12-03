@@ -52,13 +52,21 @@ class _Layer:
     def __init__(self, label: str):
         self.label = label
         self.defined: list[tuple[str, Node]] = []
+        self.defined_keys: set[str] = set()
         self.missing: list[str] = []
+        self.missing_keys: set[str] = set()
 
-    def add(self, node: Node) -> None:
+    def add(self, node: Node) -> bool:
+        """Add a defined node; a repeated id keeps the first one."""
+        if node.id in self.defined_keys:
+            return False
+        self.defined_keys.add(node.id)
         self.defined.append((node.id, node))
+        return True
 
     def reference(self, key: str) -> str:
-        if all(key != k for k, _ in self.defined) and key not in self.missing:
+        if key not in self.defined_keys and key not in self.missing_keys:
+            self.missing_keys.add(key)
             self.missing.append(key)
         return key
 
@@ -169,31 +177,43 @@ def _rows(f: MzTabFile, kind: str) -> list[dict[str, str]]:
 
 def table_links(f: MzTabFile, name: str) -> str:
     sml, smf, sme = _Layer("SML"), _Layer("SMF"), _Layer("SME")
-    sml_rows, smf_rows = _rows(f, "SML"), _rows(f, "SMF")
-    for r in sml_rows:
-        key = f"SML {r.get('SML_ID', '')}"
+    sml_rows: list[tuple[str, dict[str, str]]] = []
+    smf_rows: list[tuple[str, dict[str, str]]] = []
+    for r in _rows(f, "SML"):
+        rid = r.get("SML_ID", "").strip()
+        key = f"SML {rid}"
+        if not rid:
+            continue
         names = r.get("chemical_name", "")
-        sml.add(Node(key, (key, names.replace("|", " | ")), "sml"))
-    for r in smf_rows:
-        key = f"SMF {r.get('SMF_ID', '')}"
+        if sml.add(Node(key, (key, names.replace("|", " | ")), "sml")):
+            sml_rows.append((key, r))
+    for r in _rows(f, "SMF"):
+        rid = r.get("SMF_ID", "").strip()
+        key = f"SMF {rid}"
+        if not rid:
+            continue
         lines = [key, r.get("adduct_ion", ""), f"m/z {r.get('exp_mass_to_charge', '')}"]
         code = r.get("SME_ID_REF_ambiguity_code")
         if not _is_null(code):
             lines.append(f"ambiguity code {code}")
-        smf.add(Node(key, tuple(lines), "smf"))
+        if smf.add(Node(key, tuple(lines), "smf")):
+            smf_rows.append((key, r))
     for r in _rows(f, "SME"):
-        key = f"SME {r.get('SME_ID', '')}"
+        rid = r.get("SME_ID", "").strip()
+        key = f"SME {rid}"
+        if not rid:
+            continue
         sme.add(Node(key, (
             key,
             r.get("chemical_name", ""),
             f"input {r.get('evidence_input_id', '')} · rank {r.get('rank', '')}",
         ), "sme"))
     edges: list[Edge] = []
-    for r in sml_rows:
-        _link(edges, f"SML {r.get('SML_ID', '')}", smf,
+    for key, r in sml_rows:
+        _link(edges, key, smf,
               [f"SMF {x}" for x in parse_refs(r.get("SMF_ID_REFS", ""))])
-    for r in smf_rows:
-        _link(edges, f"SMF {r.get('SMF_ID', '')}", sme,
+    for key, r in smf_rows:
+        _link(edges, key, sme,
               [f"SME {x}" for x in parse_refs(r.get("SME_ID_REFS", ""))])
     return _finish(
         f"{name}: links between table rows",

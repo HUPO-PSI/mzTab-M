@@ -3,6 +3,7 @@
 Run from the repository root:
     python3 -m unittest tests.test_guide_assets -v
 """
+import re
 import sys
 import time
 import xml.dom.minidom
@@ -304,6 +305,56 @@ class DiagramTest(unittest.TestCase):
         svg = diagrams.design_graph(f, "u.mztab")
         self.assertIn("assay[9]", svg)
         self.assertIn("(undefined)", svg)
+
+    def _temp_file(self, text):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        path = Path(tmp.name) / "t.mztab"
+        path.write_text(text, encoding="utf-8")
+        return mztab.read_mztab(path)
+
+    def test_dangling_run_and_instrument_refs(self):
+        f = self._temp_file(
+            "MTD\tassay[1]\ta\nMTD\tassay[1]-ms_run_ref\tms_run[9]\n"
+            "MTD\tms_run[1]\tx\nMTD\tms_run[1]-instrument_ref\tinstrument[7]\n")
+        svg = diagrams.run_graph(f, "t")
+        self.assertIn("ms_run[9]", svg)
+        self.assertIn("instrument[7]", svg)
+        self.assertEqual(svg.count("(undefined)"), 2)
+
+    def test_dangling_table_refs(self):
+        f = self._temp_file(
+            "SMH\tSML_ID\tSMF_ID_REFS\tchemical_name\nSML\t1\t5\tx\n"
+            "SFH\tSMF_ID\tSME_ID_REFS\nSMF\t1\t8\n")
+        svg = diagrams.table_links(f, "t")
+        self.assertIn("SMF 5", svg)
+        self.assertIn("SME 8", svg)
+        self.assertEqual(svg.count("(undefined)"), 2)
+
+    def test_table_links_missing_or_repeated_ids_do_not_crash(self):
+        f = self._temp_file(
+            "SFH\tSMF_ID\tadduct_ion\nSMF\t\ta\nSMF\t\tb\nSMF\t2\tc\nSMF\t2\td\n"
+            "SEH\tchemical_name\nSME\tx\n")
+        svg = diagrams.table_links(f, "t")
+        xml.dom.minidom.parseString(svg)
+        self.assertEqual(svg.count("SMF 2<"), 1)
+        self.assertIn(">c<", svg)
+        self.assertNotIn(">d<", svg)
+
+    def test_stack_text_is_vertically_centred_and_headings_share_a_row(self):
+        svg = render_stack("T", "D", [Node("a", ("one",), "com"),
+                                      Node("b", ("x", "y", "z"), "com")])
+        rects = _rects(svg)
+        ys = [int(t) for t in re.findall(r'<text x="\d+" y="(\d+)"', svg)]
+        x, y, w, h = rects["a"]
+        self.assertEqual(ys[0], y + (h - 18) // 2 + 13)
+        nodes = lambda p: [Node(f"{p}{i}", (f"{p}{i}",), "mtd") for i in range(i_n[p])]
+        i_n = {"a": 1, "b": 4, "c": 2}
+        svg = render_layered("T", "D", [("A", nodes("a")), ("B", nodes("b")), ("C", nodes("c"))],
+                             [Edge("a0", "b0"), Edge("b0", "c0")])
+        heads = [r for k, r in _rects(svg).items() if k.endswith(":heading")]
+        self.assertEqual(len(heads), 3)
+        self.assertEqual(len({r[1] for r in heads}), 1)
 
     def test_large_file_is_summarised(self):
         f = mztab.read_mztab(self.XCMS)

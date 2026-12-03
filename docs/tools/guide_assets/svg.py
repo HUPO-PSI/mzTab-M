@@ -71,9 +71,10 @@ def _box(node: Node, x: int, y: int, w: int, h: int) -> str:
         f'<rect class="{cls}" data-id={quoteattr(node.id)} x="{x}" y="{y}" '
         f'width="{w}" height="{h}" rx="4"/>'
     ]
+    top = y + (h - LINE_H * len(node.lines)) // 2
     for i, line in enumerate(node.lines):
         out.append(
-            f'<text x="{x + w // 2}" y="{y + 6 + LINE_H * i + 13}" '
+            f'<text x="{x + w // 2}" y="{top + LINE_H * i + 13}" '
             f'text-anchor="middle">{escape(line)}</text>'
         )
     return "".join(out)
@@ -175,11 +176,22 @@ def render_layered(
     def main_len(s: tuple[int, int]) -> int:
         return s[0] if lr else s[1]
 
-    extents = [
-        sum(cross_len(s) for s in row) + GAP_NODE * max(len(row) - 1, 0) for row in sizes
-    ]
+    def is_heading(row, idx):
+        return idx == 0 and row[0][0] is None
+
+    extents = []
+    head_ext = 0
+    for row, szs in zip(layer_boxes, sizes):
+        body_sizes = [sz for i, sz in enumerate(szs) if not is_heading(row, i)]
+        extents.append(
+            sum(cross_len(sz) for sz in body_sizes) + GAP_NODE * max(len(body_sizes) - 1, 0)
+        )
+        for i, sz in enumerate(szs):
+            if is_heading(row, i):
+                head_ext = max(head_ext, cross_len(sz))
     widest = max(extents, default=0)
-    thick = [max((main_len(s) for s in row), default=0) for row in sizes]
+    body_start = PAD + head_ext + (GAP_NODE if head_ext else 0)
+    thick = [max((main_len(sz) for sz in szs), default=0) for szs in sizes]
     n_layers = len(layers)
     total_main = sum(thick) + GAP_LAYER * max(n_layers - 1, 0)
 
@@ -188,14 +200,19 @@ def render_layered(
     main_off = PAD
     order = range(n_layers) if lr else range(n_layers - 1, -1, -1)
     for li in order:
-        cross = PAD + (widest - extents[li]) // 2
-        for (key, node), (w, h) in zip(layer_boxes[li], sizes[li]):
+        cross = body_start + (widest - extents[li]) // 2
+        row = layer_boxes[li]
+        for i, ((key, node), (w, h)) in enumerate(zip(row, sizes[li])):
             m = main_off + (thick[li] - main_len((w, h))) // 2
-            x, y = (m, cross) if lr else (cross, m)
+            if is_heading(row, i):
+                c = PAD  # all headings share one row (LR) or column (BT)
+            else:
+                c = cross
+                cross += cross_len((w, h)) + GAP_NODE
+            x, y = (m, c) if lr else (c, m)
             if key is not None:
                 pos[key] = (x, y, w, h)
             body_boxes.append(_box(node, x, y, w, h))
-            cross += cross_len((w, h)) + GAP_NODE
         main_off += thick[li] + GAP_LAYER
 
     # Edges: from the facing side of src to the facing side of dst.
@@ -218,7 +235,7 @@ def render_layered(
             'marker-end="url(#arrow)"/>'
         )
 
-    cross_total = 2 * PAD + widest
+    cross_total = body_start + widest + PAD
     main_total = 2 * PAD + total_main
     width, height = (main_total, cross_total) if lr else (cross_total, main_total)
     return _document(title, desc, width, height, lines + body_boxes)
