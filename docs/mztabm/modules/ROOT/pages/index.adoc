@@ -16,8 +16,9 @@ include::ROOT:partial$quick-access.adoc[]
 |*Typed and structured*
 |Mandatory and optional fields are formally typed. The xref:developers:schema.adoc[JSON schema] and xref:developers:specification.adoc[specification] define every allowed value unambiguously.
 
-|*Validation profiles*
-|Results can be validated against xref:validation:profiles.adoc[tiered validation profiles] that reflect the level of identification confidence, from feature-only through summary-level reporting.
+|*Profiles and validation*
+|Each file declares in `mzTab-profile` which tables it contains, from metadata only to summary, features and identification evidence; see xref:users:guide/profiles.adoc[Choosing a Profile].
+A validator checks the file against the rules of its profile, and xref:validation:profiles.adoc[validation profiles] add rule sets on top, such as stricter checks for a repository submission.
 
 |*AI-ready*
 |Structured, ontology-anchored metadata makes mzTab-M files suitable for automated processing and integration into AI/ML pipelines without additional curation.
