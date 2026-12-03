@@ -872,7 +872,7 @@ def main():
         'sample[n]-disease[n]': 'MTD\tsample[1]-disease[1]\t[DOID, DOID:9352, type 2 diabetes mellitus, ]',
         'sample[n]-description': 'MTD\tsample[1]-description\tHuman plasma sample from a healthy control donor',
         'sample[n]-custom[n]': 'MTD\tsample[1]-custom[1]\tSample preparation batch A',
-        'ms_run[n]-location': 'MTD\tms_run[1]-location\tfile:///data/run01.mzML',
+        'ms_run[n]-location': 'MTD\tms_run[1]-location\tfile:///data/run01.mzML\nMTD\tms_run[2]-location\tnull',
         'ms_run[n]-instrument_ref': 'MTD\tms_run[1]-instrument_ref\tinstrument[1]',
         'ms_run[n]-format': 'MTD\tms_run[1]-format\t[MS, MS:1000584, mzML format, ]',
         'ms_run[n]-id_format': 'MTD\tms_run[1]-id_format\t[MS, MS:1001530, mzML unique identifier, ]',
