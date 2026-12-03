@@ -8,9 +8,9 @@
 
 **Tech stack:** Python 3.10+ (standard library only: `dataclasses`, `re`, `pathlib`, `xml.sax.saxutils`, `unittest`), AsciiDoc/Antora 3, GitHub Actions.
 
-**Spec:** [docs/superpowers/specs/2026-12-03-hitchhikers-guide-design.md](/Users/nilshoffmann/Projects/github.com/HUPO-PSI/mzTab-M-guide/docs/superpowers/specs/2026-12-03-hitchhikers-guide-design.md)
+**Spec:** [docs/superpowers/specs/2026-12-03-hitchhikers-guide-design.md](../specs/2026-12-03-hitchhikers-guide-design.md)
 
-**Worktree:** `/Users/nilshoffmann/Projects/github.com/HUPO-PSI/mzTab-M-guide`, branch `docs/hitchhikers-guide`. Another agent works in this repository in parallel, so do not touch other worktrees or branches.
+**Branch:** `docs/hitchhikers-guide`.
 
 ## Global constraints
 

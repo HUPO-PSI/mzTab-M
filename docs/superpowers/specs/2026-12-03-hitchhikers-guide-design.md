@@ -1,6 +1,6 @@
 # Hitchhiker's guide to mzTab-M 2.1: design
 
-Status: draft for approval, 2026-12-03 (issue #84)
+Status: approved, 2026-12-03 (issue #84)
 
 ## Intent
 

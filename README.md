@@ -231,16 +231,17 @@ java -jar jmztabm-cli-<VERSION>.jar -c examples/MTBLS263.mztab -l Info
 
 ## Documentation Workflow
 
-The Antora documentation site (`docs/mztabm/`) contains two auto-generated
-partials that **must be regenerated and committed** whenever their sources
+The Antora documentation site (`docs/mztabm/`) contains auto-generated
+files that **must be regenerated and committed** whenever their sources
 change:
 
 | Partial | Source |
 |---|---|
 | `docs/mztabm/modules/developers/partials/mzTab_m_2_1_schema.adoc` | `schema/mzTab_2_1-M.json` |
 | `docs/mztabm/modules/developers/partials/mzTab_format_specification_2_1-M.adoc` | `specification_documents/mzTab_format_specification_2_1-M.adoc` |
+| `docs/mztabm/modules/users/images/guide/*.svg` and `docs/mztabm/modules/users/partials/guide/*.adoc` (authoring guide diagrams and snippets) | the example files listed in `docs/tools/guide_assets/config.py` |
 
-The helper script `gen-docs.sh` (repository root) automates both steps.
+The helper script `gen-docs.sh` (repository root) regenerates them.
 
 ### 1 — Sync the AsciiDoc schema documentation after JSON schema changes
 
@@ -257,7 +258,19 @@ After editing
 ./gen-docs.sh --spec
 ```
 
-To regenerate both at once:
+After editing an example file that the authoring guide uses (the files listed
+in `docs/tools/guide_assets/config.py`), or the generator in
+`docs/tools/guide_assets/`, run:
+
+``` bash
+./gen-docs.sh --guide
+```
+
+CI runs `python3 docs/tools/generate_guide_assets.py --check` and fails if the
+committed guide diagrams and snippets differ from what the examples produce; the
+check lists each missing, changed or stale file.
+
+To regenerate everything at once:
 
 ``` bash
 ./gen-docs.sh
@@ -267,13 +280,16 @@ Then stage and commit the updated partials:
 
 ``` bash
 git add docs/mztabm/modules/developers/partials/mzTab_m_2_1_schema.adoc \
-        docs/mztabm/modules/developers/partials/mzTab_format_specification_2_1-M.adoc
+        docs/mztabm/modules/developers/partials/mzTab_format_specification_2_1-M.adoc \
+        docs/mztabm/modules/users/images/guide \
+        docs/mztabm/modules/users/partials/guide
 git commit -m "docs: regenerate Antora partials"
 git push
 ```
 
-> **Prerequisite:** Python 3.8+ must be on `PATH`; no third-party packages are
-> needed for the schema generator.
+> **Prerequisite:** Python 3.8+ must be on `PATH` (the guide generator is
+> written for 3.10+); no third-party packages are needed for the schema or guide
+> generators.
 
 ### 2 — Build and preview the site locally
 
