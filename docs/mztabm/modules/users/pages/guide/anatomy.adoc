@@ -1,0 +1,425 @@
+= Anatomy of an mzTab-M 2.1 File
+:page-toclevels: 2
+
+This page walks through one complete mzTab-M 2.1 file from top to bottom.
+The file is https://github.com/HUPO-PSI/mzTab-M/blob/main/examples/2.1/pending-validator/manual_null_null_all-features_v2.1.mztab[`examples/2.1/pending-validator/manual_null_null_all-features_v2.1.mztab`].
+It is small, but it uses almost every field of mzTab-M 2.1 and all four tables, so nearly every part of the format appears once.
+The one metadata field it does not show is xref:developers:schema.adoc#derivatization_agent1-n[`derivatization_agent[n\]`], which belongs to derivatization workflows such as GC-MS and will be covered in a workflow chapter.
+It is valid mzTab-M 2.1; it sits in `pending-validator/` only because the reference validator, jmzTab-m, does not yet support all of its features.
+
+The file describes a minimal study: proline measured in human liver cells (hepatocytes) before treatment and one day after.
+There are two samples, two assays and two MS runs, and two study variables ("day 0" and "day 1") in one study variable group, "time after treatment".
+The tables report one LC-MS feature of proline, which a spectral library search could not assign to L- or D-proline, and one feature that was not identified at all.
+All values are illustrative.
+
+All mzTab lines on this page are copied from the file by a script; see xref:guide/index.adoc[the guide overview] for how to read them.
+The page follows the file from top to bottom, but groups related metadata lines, so the order of the metadata parts differs slightly from the file.
+
+[[file-basics]]
+== File basics
+
+An mzTab-M file is a plain-text file in which every line is one record.
+The xref:developers:specification.adoc#format-specification[format specification] sets out the basic rules:
+
+* The file is UTF-8 encoded; the specification calls UTF-8 "the preferred encoding for mzTab files".
+* Fields are separated by the tab character (Unicode U+0009), never by spaces or commas.
+* Every line starts with a three-letter prefix, followed by a tab, that says what kind of line it is:
+`MTD` for metadata, `SMH` and `SML` for the header and rows of the small molecule (summary) table, `SFH` and `SMF` for the small molecule feature table, `SEH` and `SME` for the small molecule evidence table, and `COM` for comments.
+* Column labels and field names are case-sensitive: `SML_ID` is not `sml_id`.
+* Numbers use a dot as decimal separator and no thousands separator.
+* `COM` lines and empty lines may appear anywhere; most readers ignore them.
+The all-features file opens with four `COM` lines that describe the file, and puts one or two `COM` lines before each table to say what the table shows.
+
+The sections always come in the same order.
+In the words of the specification's xref:developers:specification.adoc#profiles[Profiles] section: "Sections that ARE present MUST follow the table order MTD -> SML -> SMF -> SME, with a blank line separating each."
+Each table starts with its header line (`SMH`, `SFH` or `SEH`), which names the columns, and the header appears once per file.
+Which tables are present depends on the file's profile (see <<mandatory-metadata>>); the all-features file has all four.
+The diagram in <<tables>> shows the blocks of the file in order, with the number of lines in each.
+
+Within the metadata section, the fields follow a fixed order.
+The xref:developers:schema.adoc#metadata-section[metadata section of the schema reference] says: "The fields in the metadata section MUST be reported in the order listed below."
+The all-features file follows the order of the objects: `sample[n]` lines come before `ms_run[n]`, `assay[n]`, `study_variable[n]` and so on.
+
+[[mandatory-metadata]]
+== Mandatory metadata
+
+The first metadata lines identify the file:
+
+include::partial$guide/all-features-basics.adoc[]
+
+xref:developers:schema.adoc#mztab-version[`mzTab-version`]::
+The version of the format, here `2.1.0-M`.
+The `-M` suffix marks the metabolomics variant of mzTab.
+This field is required.
+
+xref:developers:schema.adoc#mztab-id[`mzTab-ID`]::
+An identifier for the file, such as a repository accession or a laboratory identifier.
+It does not have to be globally unique, but it should mean something in its context.
+This field is required.
+
+xref:developers:schema.adoc#mztab-profile[`mzTab-profile`]::
+Declares which tables the file contains.
+`M+S+F+E` means metadata (`M`), small molecule summary (`S`), features (`F`) and evidence (`E`): all four tables.
+The field may be left out, for example in files written for mzTab-M 2.0, and then a validator infers the profile from the tables it finds.
+The xref:developers:specification.adoc#profiles[specification] asks new files to declare it: "New files SHOULD set `mzTab-profile` explicitly."
+The profile also decides which other metadata becomes required; the specification lists these fields in xref:developers:specification.adoc#profile-metadata-requirements[Metadata fields whose requirement depends on the profile].
+To choose the profile for your own tool, see xref:guide/profiles.adoc[].
+
+xref:developers:schema.adoc#title[`title`] and xref:developers:schema.adoc#description[`description`]::
+A short title and a longer description of the study.
+Both are optional, but they are the first thing a person reads, so the example gives both.
+
+Other required metadata fields belong to the parts described below: at least one `software[n]`, `ms_run[n]`, `assay[n]`, `study_variable[n]`, `study_variable_group[n]` and `cv[n]`.
+The schema reference marks each of them as mandatory.
+
+[[experimental-design]]
+== The experimental design
+
+The largest part of the metadata describes how the study was done: which samples were measured, in which runs, and how the measurements are grouped.
+The objects refer to each other by their index, for example `assay[1]-sample_ref` points to `sample[1]`.
+The specification explains these objects in xref:developers:specification.adoc#recommendations-for-reporting-replicates-within-experimental-designs[Recommendations for reporting replicates within experimental designs].
+
+This diagram shows how the study variable group, study variables, assays and samples of the all-features file refer to each other:
+
+image::guide/all-features-design.svg["Experimental design of the all-features example: study_variable_group 1 'time after treatment' refers to study_variable 1 'day 0' and study_variable 2 'day 1'; each study variable refers to one assay, and each assay to one sample."]
+
+=== Samples
+
+A sample is the biological material that was analysed.
+
+include::partial$guide/all-features-samples.adoc[]
+
+Each `sample[n]` line gives the sample a name.
+The other lines describe it with parameters from controlled vocabularies: xref:developers:schema.adoc#sample1-n-species1-n[species], xref:developers:schema.adoc#sample1-n-tissue1-n[tissue], xref:developers:schema.adoc#sample1-n-cell_type1-n[cell type] and xref:developers:schema.adoc#sample1-n-disease1-n[disease].
+A parameter is always written as `[CV label, accession, name, value]`; `[NCBITaxon, NCBITaxon:9606, Homo sapiens, ]` names the species with an empty value.
+Anything the vocabulary fields do not cover goes into xref:developers:schema.adoc#sample1-n-custom1-n[`sample[n\]-custom[n\]`], here the age of the donor.
+
+Samples are optional.
+The specification notes that many analysis tools do not know which samples were measured, so their exporters report assays and study variables only; the sample lines are usually added later by people who know the study.
+Two assays that refer to different samples are biological replicates; two assays that refer to the same sample are technical replicates.
+
+=== Assays
+
+An assay is one measurement of a sample.
+
+include::partial$guide/all-features-assays.adoc[]
+
+Each assay refers to the sample it measured (xref:developers:schema.adoc#assay1-n-sample_ref[`sample_ref`]), the MS run that holds its data (xref:developers:schema.adoc#assay1-n-ms_run_ref[`ms_run_ref`]) and the protocols applied to it (xref:developers:schema.adoc#assay1-n-protocol_refs[`protocol_refs`]).
+In label-free LC-MS without pre-fractionation, as here, each assay has exactly one MS run.
+xref:developers:schema.adoc#assay1-n-external_uri[`external_uri`] links the assay to its row in an external description of the study, for example an ISA-Tab assay file.
+`custom` and `parameters` hold further facts about the assay: the injection order and the injection volume.
+The parameters here are user parameters, which have no vocabulary: `[, , injection volume, 5 uL]` leaves the CV label and the accession empty and gives only a name and a value.
+
+=== MS runs and instruments
+
+An MS run is one data file from the mass spectrometer.
+
+include::partial$guide/all-features-runs.adoc[]
+
+The `instrument[1]` lines describe the mass spectrometer: its model, ion source, analyser and detector.
+Each `ms_run[n]` names its data file in xref:developers:schema.adoc#ms_run1-n-location[`location`] as a URI and refers to the instrument it was measured on.
+xref:developers:schema.adoc#ms_run1-n-format[`format`] and xref:developers:schema.adoc#ms_run1-n-id_format[`id_format`] say how to read the file and how its spectra are named.
+The id format matters later: the evidence table refers to a spectrum as `ms_run[1]:controllerType=0 controllerNumber=1 scan=1234`, which is written in the "Thermo nativeID format" declared here.
+xref:developers:schema.adoc#ms_run1-n-hash[`hash`] and xref:developers:schema.adoc#ms_run1-n-hash_method[`hash_method`] let a reader check that a file is the one that was analysed.
+xref:developers:schema.adoc#ms_run1-n-usi_identifier[`usi_identifier`] gives the run's identifier in a public repository.
+xref:developers:schema.adoc#ms_run1-n-scan_polarity1-n[`scan_polarity`] is positive for both runs; results from positive and negative mode usually go into separate files (see xref:developers:specification.adoc#support-for-positive-and-negative-modes[Support for positive and negative modes]).
+
+image::guide/all-features-runs.svg["Assays, MS runs and instrument of the all-features example: assay 1 uses ms_run 1 (run1.mzML) and assay 2 uses ms_run 2 (run2.mzML); both runs were measured on instrument 1, a Q Exactive; both assays used protocol 1."]
+
+=== Study variables and study variable groups
+
+A study variable is a group of assays whose results are reported together, for example one level of a treatment.
+A study variable group is the factor that the study variables are levels of.
+
+include::partial$guide/all-features-study-variables.adoc[]
+
+Here the factor is "time after treatment", and its two levels are the study variables "day 0" and "day 1".
+Each study variable lists its assays (xref:developers:schema.adoc#study_variable1-n-assay_refs[`assay_refs`]) and states how the assay values were combined: xref:developers:schema.adoc#study_variable1-n-average_function[`average_function`] (the mean) and xref:developers:schema.adoc#study_variable1-n-variation_function[`variation_function`] (the standard error).
+The group describes the factor itself: its xref:developers:schema.adoc#study_variable_group1-n-type[`type`] (an ordinal variable), xref:developers:schema.adoc#study_variable_group1-n-datatype[`datatype`] (an integer), xref:developers:schema.adoc#study_variable_group1-n-unit[`unit`] (days) and the study variables that belong to it.
+
+Study variable groups are new in mzTab-M 2.1, and a file needs at least one.
+The specification's section xref:developers:specification.adoc#reporting-factorial-experimental-designs[Recommendations for reporting multifactorial experimental designs] says: "At least one `study_variable_group` MUST be defined."
+A study with two factors, such as treatment and time, has two groups.
+
+`study_variable_group[1]-study_variable_refs` holds a list.
+List items are separated by `|`.
+We recommend writing the bare `|` without spaces around it, as the example does; whether spaces are allowed is an open discussion (https://github.com/HUPO-PSI/mzTab-M/issues/175[#175]).
+
+=== Protocols
+
+Protocols describe the steps of sample preparation, data acquisition or data processing.
+
+include::partial$guide/all-features-protocols.adoc[]
+
+xref:developers:schema.adoc#sample_processing1-n[`sample_processing[n\]`] lists processing steps as single parameters.
+A `protocol[n]` describes one step in more detail: its xref:developers:schema.adoc#protocol1-n-name[`name`], its xref:developers:schema.adoc#protocol1-n-type[`type`], a free-text xref:developers:schema.adoc#protocol1-n-description[`description`] and its xref:developers:schema.adoc#protocol1-n-parameters[`parameters`].
+Assays point to the protocols applied to them through `protocol_refs`.
+A parameter value can itself be a parameter: the extraction solvent is given as the ChEBI term for methanol.
+
+[[provenance]]
+== Provenance
+
+The next metadata lines say who produced the results, with which software, and where to find more.
+
+include::partial$guide/all-features-provenance.adoc[]
+
+* xref:developers:schema.adoc#software1-n[`software[n\]`] names the software and its version; it is required, and `software[n]-setting[n]` records the settings used.
+* xref:developers:schema.adoc#publication1-n[`publication[n\]`] lists the publications about the study as `pubmed:` or `doi:` identifiers, separated by `|`.
+* `contact[n]` gives the name, affiliation, e-mail address and ORCID of a contact person.
+* xref:developers:schema.adoc#uri1-n[`uri[n\]`] points to the dataset, and xref:developers:schema.adoc#external_study_uri1-n[`external_study_uri[n\]`] to a fuller description of the study, here an ISA-Tab investigation file (see xref:developers:specification.adoc#referencing-external-resources[Referencing external resources]).
+* xref:developers:schema.adoc#custom1-n[`custom[n\]`] holds any further parameter about the analysis.
+
+The instrument, which is also part of the provenance, is described with the MS runs in <<experimental-design>>.
+
+[[vocabularies]]
+== Controlled vocabularies and databases
+
+Parameters refer to their vocabulary only by a short label, such as `MS` in `[MS, MS:1001911, Q Exactive, ]`.
+The `cv[n]` lines tell a reader what each label stands for: the vocabulary's full name, the version that was used and where to get it.
+
+include::partial$guide/all-features-vocabularies.adoc[]
+
+The snippet shows the first of eleven vocabularies; the file also declares UO, NCBITaxon, BTO, CL, DOID, NCIT, STATO, MSIO, CHEBI and PRIDE.
+The schema reference requires at least one xref:developers:schema.adoc#cv1-n-label[`cv[n\]`] entry, with label, full name, version and URI, and describes the `cv[n]` entries as the controlled vocabularies "used in the mzTab file".
+A reader can only look up a term if it knows the vocabulary and its version, so we recommend declaring every vocabulary whose label appears in your file.
+The specification lists the vocabularies commonly used with mzTab-M in xref:developers:specification.adoc#the-psi-mass-spectrometry-controlled-vocabulary-cv[The PSI Mass Spectrometry Controlled Vocabulary (CV)].
+User parameters such as `[, , injection order, 1]` have no label and need no entry.
+This example does not follow that recommendation everywhere: its `database[1]` uses the label `MIRIAM`, and the file has no `cv[n]` entry for it.
+The specification does not say whether registry labels such as `MIRIAM` need a `cv[n]` entry, and xref:guide/checklist.adoc#G-MTD-11[G-MTD-11] is a recommendation, not a rule.
+
+xref:developers:schema.adoc#database1-n[`database[n\]`] declares each database that identifiers in the tables come from.
+Its `prefix`, here `hmdb`, is the part before the colon in identifiers such as `hmdb:HMDB0000162`, and `version` and `uri` say which release of the database was searched.
+A `database[n]` entry is required when the file reports identifications (see xref:developers:specification.adoc#profile-metadata-requirements[Metadata fields whose requirement depends on the profile]).
+
+[[quantification-metadata]]
+== Quantification and identification metadata
+
+The last metadata lines explain how the numbers in the tables are to be read.
+
+include::partial$guide/all-features-quantification.adoc[]
+
+xref:developers:schema.adoc#quantification_method[`quantification_method`]::
+How the abundances were obtained, here label-free LC-MS quantitation.
+It is required whenever the file has an SML or SMF table.
+
+xref:developers:schema.adoc#small_molecule-quantification_unit[`small_molecule-quantification_unit`] and xref:developers:schema.adoc#small_molecule_feature-quantification_unit[`small_molecule_feature-quantification_unit`]::
+The unit of the abundance columns in the SML and SMF tables: arbitrary units for the summary, MS1 feature area for the features.
+Each is required when its table is present.
+
+xref:developers:schema.adoc#small_molecule-identification_reliability[`small_molecule-identification_reliability`]::
+The scale of the `reliability` column in the SML table.
+Here it is the "compound identification confidence level" (MS:1002896), a five-level scale from 0 (pure compound, full stereochemistry) to 4 (unknown compound).
+Without this line, `reliability` uses the MSI scale from 1 to 4.
+
+xref:developers:schema.adoc#id_confidence_measure1-n[`id_confidence_measure[n\]`]::
+The scores used to rank identifications, here a fragmentation score.
+The SME column `id_confidence_measure[1]` holds the value of `id_confidence_measure[1]` for each evidence row, and the SML columns `best_id_confidence_measure` and `best_id_confidence_value` report the best of them.
+At least one is required when the file has an SME table.
+
+`colunit-small_molecule`, `colunit-small_molecule_feature` and `colunit-small_molecule_evidence`::
+The unit of a column that is not an abundance column, written as `column name=unit parameter`.
+Here they give the units of three optional columns: milliseconds for the ion mobility drift time and parts per million for the mass error.
+The xref:developers:schema.adoc#colunit-small_molecule_feature[schema reference] says that this field "MUST NOT be used to define a unit for quantification columns"; abundance units come from the quantification unit fields above.
+
+The specification lists which of these fields each profile requires in xref:developers:specification.adoc#profile-metadata-requirements[Metadata fields whose requirement depends on the profile].
+
+[[tables]]
+== The SML, SMF and SME tables
+
+After the metadata come the three tables.
+Each has a different job:
+
+* The small molecule summary table (SML) reports the molecules the study found and their abundance per assay and per study variable.
+It is what most readers want.
+* The small molecule feature table (SMF) reports what was measured: signals with a mass-to-charge ratio, a retention time and an abundance per assay.
+* The small molecule evidence table (SME) reports how each identification was made: which spectrum was matched to which database entry, with which score.
+
+This diagram shows the blocks of the all-features file in order, with the number of lines in each:
+
+image::guide/all-features-anatomy.svg["Blocks of the all-features example in file order: 4 COM lines, 145 MTD lines, 2 COM lines, the SML header and 1 row, 1 COM line, the SMF header and 2 rows, 1 COM line, the SME header and 2 rows; the declared profile is M+S+F+E."]
+
+The rows refer to each other by ID.
+An SML row lists its features in `SMF_ID_REFS`, and an SMF row lists its evidence in `SME_ID_REFS`:
+
+image::guide/all-features-table-links.svg["Links between table rows of the all-features example: SML 1 (L-Proline or D-Proline) refers to SMF 1; SMF 1 (adduct [M+H]1+, m/z 116.0703, ambiguity code 1) refers to SME 1 (L-Proline, input 1, rank 1) and SME 2 (D-Proline, input 1, rank 2); SMF 2 (adduct null, m/z 245.1102) refers to no evidence."]
+
+The rows are explained one at a time below.
+Each is shown as a table of columns and values; the raw line, for copying, is behind the "Raw line" toggle.
+
+[[sml-row-1]]
+=== SML row 1: proline
+
+include::partial$guide/all-features-sml-1-columns.adoc[]
+
+.Raw line
+[%collapsible]
+====
+include::partial$guide/all-features-sml-1.adoc[]
+====
+
+* xref:developers:schema.adoc#sml-sml_id[`SML_ID`] identifies the row, and xref:developers:schema.adoc#sml-smf_id_refs[`SMF_ID_REFS`] points to feature 1.
+* The identifier columns, from `database_identifier` to `theoretical_neutral_mass`, each hold two values separated by `|`: one for L-proline and one for D-proline.
+<<ambiguity>> explains why.
+* xref:developers:schema.adoc#sml-adduct_ions[`adduct_ions`] lists the adducts in which the molecule was detected, here the protonated molecule `+[M+H]1++`.
+* xref:developers:schema.adoc#sml-reliability[`reliability`] is `2` on the scale declared in `small_molecule-identification_reliability`.
+* `best_id_confidence_measure` and `best_id_confidence_value` give the best score among the evidence rows: the fragmentation score 0.92 of SME row 1.
+* xref:developers:schema.adoc#sml-abundance_assay[`abundance_assay[n\]`] has one column per assay.
+xref:developers:schema.adoc#sml-abundance_study_variable[`abundance_study_variable[n\]`] has one column per study variable and holds the mean of its assays.
+Each study variable here has a single assay, so the mean equals the assay value.
+* xref:developers:schema.adoc#sml-abundance_variation_study_variable[`abundance_variation_study_variable[n\]`] holds the standard error, which cannot be calculated from a single value; it is therefore `NaN` (see <<missing-values>>).
+* The last column is an optional column; see <<optional-columns>>.
+
+[[smf-row-1]]
+=== SMF row 1: the proline feature
+
+include::partial$guide/all-features-smf-1-columns.adoc[]
+
+.Raw line
+[%collapsible]
+====
+include::partial$guide/all-features-smf-1.adoc[]
+====
+
+* xref:developers:schema.adoc#smf-sme_id_refs[`SME_ID_REFS`] points to two evidence rows, and xref:developers:schema.adoc#smf-sme_id_ref_ambiguity_code[`SME_ID_REF_ambiguity_code`] `1` says why there are two: see <<ambiguity>>.
+* xref:developers:schema.adoc#smf-adduct_ion[`adduct_ion`] is the adduct assumed for this feature, `+[M+H]1++`, and xref:developers:schema.adoc#smf-charge[`charge`] is `1`.
+* xref:developers:schema.adoc#smf-isotopomer[`isotopomer`] is `null` because the feature is de-isotoped: it stands for the molecule, not for one isotope peak.
+* `exp_mass_to_charge` is the measured m/z.
+`retention_time_in_seconds` is the retention time at the apex, and the `_start` and `_end` columns give the elution window.
+* xref:developers:schema.adoc#smf-abundance_assay[`abundance_assay[n\]`] has one column per assay, in the unit set by `small_molecule_feature-quantification_unit`.
+SMF tables have no study variable columns.
+
+[[smf-row-2]]
+=== SMF row 2: an unidentified feature
+
+include::partial$guide/all-features-smf-2-columns.adoc[]
+
+.Raw line
+[%collapsible]
+====
+include::partial$guide/all-features-smf-2.adoc[]
+====
+
+This feature was measured but not identified.
+Its `SME_ID_REFS` is `null`, so its `SME_ID_REF_ambiguity_code` is `null` too.
+Nothing is known about its adduct, isotopomer or charge, so these are `null` as well; in mzTab-M 2.1 the SMF `charge` may be `null`.
+It has an abundance in assay 1, but none in assay 2 and no drift time, so those cells are `null`.
+No SML row refers to this feature: the file reports it without summarising it as a molecule.
+
+[[sme-row-1]]
+=== SME row 1: evidence for L-proline
+
+include::partial$guide/all-features-sme-1-columns.adoc[]
+
+.Raw line
+[%collapsible]
+====
+include::partial$guide/all-features-sme-1.adoc[]
+====
+
+* xref:developers:schema.adoc#sme-evidence_input_id[`evidence_input_id`] names the input data that was searched, here the MS2 spectrum; rows with the same value come from the same input.
+* The identifier columns hold one candidate each.
+The example uses SME as the caption of xref:developers:specification.adoc#figure-3[the specification's figure on evidence] describes it: each row is one possible identification, so the two candidates appear as two rows rather than as `|` lists.
+* xref:developers:schema.adoc#sme-derivatized_form[`derivatized_form`] is `null` because no derivatized form was analysed.
+* `theoretical_mass_to_charge` is the m/z expected for the candidate with the given adduct and charge, to compare with `exp_mass_to_charge`.
+* xref:developers:schema.adoc#sme-spectra_ref[`spectra_ref`] points to the spectrum: `ms_run[1]` followed by the spectrum's ID in the id format declared for `ms_run[1]`.
+* xref:developers:schema.adoc#sme-identification_method[`identification_method`] (a spectral library search) and xref:developers:schema.adoc#sme-ms_level[`ms_level`] (MS2) say how the candidate was found.
+* xref:developers:schema.adoc#sme-id_confidence_measure[`id_confidence_measure[1\]`] is the fragmentation score declared as `id_confidence_measure[1]` in the metadata, and xref:developers:schema.adoc#sme-rank[`rank`] orders the candidates for one input, starting at 1.
+* The last two columns are optional columns: the mass error in ppm, and the USI of the matched library spectrum (see xref:developers:specification.adoc#referencing-query-and-library-spectra[Referencing query and library spectra]).
+
+[[sme-row-2]]
+=== SME row 2: evidence for D-proline
+
+include::partial$guide/all-features-sme-2-columns.adoc[]
+
+.Raw line
+[%collapsible]
+====
+include::partial$guide/all-features-sme-2.adoc[]
+====
+
+This row matches the same spectrum (`evidence_input_id` `1`, the same `spectra_ref`) to D-proline.
+It scores lower, 0.88 against 0.92, and so has `rank` `2`.
+
+[[ambiguity]]
+== Ambiguous identifications
+
+L- and D-proline are stereoisomers: they have the same formula and the same mass, and a library search of one MS2 spectrum cannot tell them apart.
+The file records this ambiguity at all three levels.
+The specification describes the rules in xref:developers:specification.adoc#ambiguity_in_identification[Ambiguity in identification].
+
+In the evidence table, one spectrum gives two results, one row per candidate:
+
+include::partial$guide/all-features-sme-both.adoc[]
+
+Both rows have the same `evidence_input_id`, which marks them as results for the same input, and `rank` orders them by score.
+
+In the feature table, SMF row 1 refers to both evidence rows (`SME_ID_REFS` is `1|2`), and `SME_ID_REF_ambiguity_code` says what the two references mean.
+The specification defines three codes:
+
+`1`:: The same input data gives results for different identifications, so ambiguity remains. This is the case here.
+`2`:: Different input data, or different searches, support the same identification, so there is no ambiguity.
+`3`:: Different input data support the identification, and ambiguity remains.
+
+When `SME_ID_REFS` holds one value or none, the code is `null`.
+
+In the summary table, SML row 1 lists both candidates in each identifier column, separated by `|`, in the same order in every column: `L-Proline|D-Proline`, `hmdb:HMDB0000162|hmdb:HMDB0003411`, and so on.
+The xref:developers:specification.adoc#ambiguity_in_identification[specification] states that "The number of elements separated by | characters MUST be identical in all columns where data is reported", so that the n-th value of each column describes the same candidate.
+
+[[missing-values]]
+== Missing values: null and NaN
+
+A table cell is never empty.
+The specification's section xref:developers:specification.adoc#encoding-missing-values-zeroes-nulls-infinity-and-calculation-errors[Encoding missing values, zeroes, nulls, infinity and calculation errors] says: "In the table-based sections there MUST NOT be any empty cells."
+Two special values take the place of a number:
+
+`null`:: There is no data.
+Write it exactly as `null`, in lower case and without quotes.
+In the all-features file, <<smf-row-2,SMF row 2>> uses `null` for its unknown evidence references, adduct and charge, and for its abundance in assay 2.
+Not every field may be `null`.
+The schema reference says which ones in each field's "Is Nullable" entry, but where that entry disagrees with the field's description and the JSON schema, the description and the JSON schema decide.
+The SMF `charge` used above and the SML `best_id_confidence_value` are such cases: their entry says FALSE, but both allow `null` (see xref:guide/checklist.adoc#G-VAL-03[G-VAL-03]).
+
+`NaN`:: There is data, but the number cannot be calculated.
+In <<sml-row-1,SML row 1>>, `abundance_variation_study_variable[1]` and `[2]` are `NaN`: each study variable has a single assay, and a standard error cannot be calculated from one value.
+`null` would be wrong here, because it would say that the value was not reported.
+
+Infinity (`INF`) is never used.
+Scientific notation, such as `1.5E5`, is not allowed either: numbers are plain decimals like `152340.5`.
+The xref:developers:specification.adoc#encoding-missing-values-zeroes-nulls-infinity-and-calculation-errors[specification] says: "Scientific notation and infinity is explicitly not supported."
+Whether scientific notation should be allowed is an open discussion (https://github.com/HUPO-PSI/mzTab-M/issues/178[#178]).
+
+When a molecule was not found in an assay, an exporter has to choose between `null` and `0`.
+The xref:developers:specification.adoc#encoding-missing-values-zeroes-nulls-infinity-and-calculation-errors[specification] expects export software to decide, "based on best understanding of the case in hand".
+For the SML abundance columns, the schema reference adds guidance (xref:developers:schema.adoc#sml-abundance_assay[`abundance_assay[n\]`], xref:developers:schema.adoc#sml-abundance_study_variable[`abundance_study_variable[n\]`]): "“null” SHOULD be used to report missing quantities, while zero SHOULD be used to indicate a present but not reliably quantifiable value (e.g. below a minimum noise threshold)."
+For the SMF xref:developers:schema.adoc#smf-abundance_assay[`abundance_assay[n\]`] it says only: "Null or zero values may be reported as appropriate."
+What `0` should mean, and how to report limits of detection and quantification, is an open discussion (https://github.com/HUPO-PSI/mzTab-M/issues/173[#173]).
+
+[[optional-columns]]
+== Optional columns
+
+A table may have more columns than the specification defines.
+These optional columns come after all the defined columns, and their names say what they belong to.
+The specification describes them in xref:developers:specification.adoc#adding-optional-columns[Adding optional columns]: "These column headers MUST start with the prefix “opt_” followed by the identifier of the object they reference: assay, study variable, MS run or “global” (if the value relates to all replicates)."
+
+The all-features file has four optional columns:
+
+[cols="2,1,3",options="header"]
+|===
+|Column |Table |Meaning
+|`opt_global_cv_MS:1002476_ion_mobility_drift_time` |SML |Drift time of the molecule, for all assays (`global`).
+|`opt_ms_run[1]_cv_MS:1002476_ion_mobility_drift_time` |SMF |Drift time of the feature, measured in `ms_run[1]` only.
+|`opt_global_mass_error` |SME |Mass error of the identification.
+|`opt_global_cv_MS:1003260_related_spectrum_USI` |SME |USI of the matched library spectrum.
+|===
+
+`opt_global_…`:: The value applies to the row as a whole, across all assays.
+`opt_ms_run[1]_…`:: The value belongs to one MS run.
+SMF row 2 has no drift time, so its value is `null`.
+The same pattern works with `assay[n]` and `study_variable[n]`.
+CV-named columns:: After the object, `cv_` followed by a vocabulary accession and the term name (spaces replaced by `_`) gives the column a defined meaning: `cv_MS:1002476_ion_mobility_drift_time` is the PSI-MS term "ion mobility drift time".
+`colunit-*`:: An optional column with a unit has a `colunit-small_molecule`, `colunit-small_molecule_feature` or `colunit-small_molecule_evidence` line in the metadata (see <<quantification-metadata>>).
+In the example, all three columns that carry a number have one.
+
+The xref:developers:specification.adoc#adding-optional-columns[specification] warns that a column name alone does not fix its meaning: "It MUST not be assumed that optional columns having the same name in different mzTab files contain the same type of information."
+A CV-named column avoids this, because the accession points to a definition that every reader can look up.
+We recommend CV-named columns wherever a suitable term exists, as for the drift time and the library spectrum USI; the mass error column shows the other kind, whose meaning a reader can only guess from its name and unit.

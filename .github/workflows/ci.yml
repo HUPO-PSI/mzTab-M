@@ -111,6 +111,12 @@ jobs:
           mkdir -p docs/mztabm/modules/ROOT/attachments
           cp -v spec-artifact/*.pdf spec-artifact/*.docx docs/mztabm/modules/ROOT/attachments/
 
+      - name: Test doc generators
+        run: python3 -m unittest discover -s tests
+
+      - name: Check generated guide assets
+        run: python3 docs/tools/generate_guide_assets.py --check
+
       - name: Build Antora site
         env:
           ANTORA_EDIT_BRANCH: main

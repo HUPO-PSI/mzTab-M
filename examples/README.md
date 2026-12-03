@@ -43,6 +43,14 @@ The stable validator needs Java. The snapshot validator is a native binary on
 macOS (Apple silicon), Linux (x86_64) and Windows (x86_64), and falls back to the
 CLI jar (needs Java) elsewhere.
 
+### Files used by the authoring guide
+
+The diagrams and snippets of the authoring guide
+(`docs/mztabm/modules/users/pages/guide/`) are generated from the example files
+listed in [`docs/tools/guide_assets/config.py`](../docs/tools/guide_assets/config.py).
+After changing one of them, run `./gen-docs.sh --guide` in the repository root
+and commit the regenerated files; CI fails otherwise.
+
 ### `mzTab-profile` examples
 
 The following files demonstrate the `mzTab-profile` metadata field (one per

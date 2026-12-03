@@ -6,9 +6,10 @@ include::ROOT:partial$quick-access.adoc[]
 
 == Where to Start
 
+* xref:guide/index.adoc[] — how a whole dataset becomes an mzTab-M 2.1 file: a walk through a complete example, choosing a profile, and an authoring checklist.
 * xref:getting-started.adoc[] — install the tools and create or validate your first mzTab-M file.
-* xref:file-format.adoc[] — understand the four sections that make up an mzTab-M file (MTD, SML, SMF, SME).
-* xref:examples.adoc[] — browse annotated example files for common experimental scenarios.
+* xref:file-format.adoc[] — understand the sections of an mzTab-M file: the metadata (MTD), which every file has, and the SML, SMF and SME tables, which are present depending on the file's profile.
+* xref:examples.adoc[] — browse example files, with one example for each profile that has one.
 
 == Tools
 
