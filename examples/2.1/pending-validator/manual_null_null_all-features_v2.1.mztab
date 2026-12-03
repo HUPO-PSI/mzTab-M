@@ -86,11 +86,11 @@ MTD	study_variable_group[1]-description	Time after treatment
 MTD	study_variable_group[1]-type	[STATO, STATO:0000228, ordinal variable, ]
 MTD	study_variable_group[1]-datatype	xsd:integer
 MTD	study_variable_group[1]-unit	[UO, UO:0000033, day, ]
-MTD	study_variable_group[1]-study_variable_refs	study_variable[1]| study_variable[2]
+MTD	study_variable_group[1]-study_variable_refs	study_variable[1]|study_variable[2]
 MTD	protocol[1]	extraction
 MTD	protocol[1]-type	[MSIO, MSIO:0000141, metabolite extraction, ]
 MTD	protocol[1]-description	Cells were extracted with cold methanol and the supernatant was collected after centrifugation.
-MTD	protocol[1]-parameters	[, , extraction solvent, [CHEBI, CHEBI:17790, methanol, ]]| [, , extraction temperature, -20 C]
+MTD	protocol[1]-parameters	[, , extraction solvent, [CHEBI, CHEBI:17790, methanol, ]]|[, , extraction temperature, -20 C]
 MTD	custom[1]	[, , study design, minimal example]
 MTD	cv[1]-label	MS
 MTD	cv[1]-full_name	PSI-MS controlled vocabulary
