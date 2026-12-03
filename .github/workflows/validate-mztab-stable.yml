@@ -14,7 +14,9 @@ permissions:
   contents: read
 
 env:
-  JMZTABM_VERSION: '1.0.6'
+  JMZTABM_VERSION: '1.0.8'
+  # SHA-256 of jmztabm-cli-${JMZTABM_VERSION}.jar, as listed by the lifs-tools Maven repository.
+  JMZTABM_SHA256: '0c29bd02ee769a987cb99e2fa3476991423292b3c4ba45ba07889b5c83e88337'
   JAVA_VERSION: '21'
   JAVA_DISTRIBUTION: 'temurin'
 
@@ -24,9 +26,11 @@ jobs:
     steps:
       - name: Download jmzTab-m CLI ${{ env.JMZTABM_VERSION }}
         run: |
-          CLI_URL="https://repo1.maven.org/maven2/de/isas/mztab/jmztabm-cli/${JMZTABM_VERSION}/jmztabm-cli-${JMZTABM_VERSION}.jar"
+          # jmzTab-m 1.0.7+ is published to the lifs-tools Maven repository, not Maven Central.
+          CLI_URL="https://m.lifs-tools.org/artifactory/lifs-libs-release-local/org/lifs-tools/jmztabm-cli/${JMZTABM_VERSION}/jmztabm-cli-${JMZTABM_VERSION}.jar"
           echo "Downloading ${CLI_URL}"
           curl -fsSL "${CLI_URL}" -o "jmztabm-cli-${JMZTABM_VERSION}.jar"
+          echo "${JMZTABM_SHA256}  jmztabm-cli-${JMZTABM_VERSION}.jar" | sha256sum -c -
           ls -lh "jmztabm-cli-${JMZTABM_VERSION}.jar"
 
       - name: Upload CLI jar as artifact
@@ -43,7 +47,7 @@ jobs:
       fail-fast: false
       matrix:
         # Only mzTab-M 2.0.0-conformant example files live under examples/2.0/.
-        # They are validated with the released (stable) jmzTab-m CLI 1.0.6.
+        # They are validated with the released (stable) jmzTab-m CLI 1.0.8.
         # Files that require 2.1 features live under examples/2.1/ and are
         # validated by validate-mztab-snapshot.yml instead.
         include:
@@ -94,6 +98,9 @@ jobs:
       - name: Validate ${{ matrix.name }} files
         env:
           VALIDATOR: java -jar jmztabm-cli-${{ env.JMZTABM_VERSION }}.jar
-          # 2.0 examples must validate cleanly: warnings fail the file.
+          # 2.0 examples must validate cleanly: warnings fail the file, except
+          # the M+S+F profile advisory (Warn-2056), which the specification
+          # tolerates and which jmzTab-m 1.0.8 reports.
           FAIL_ON: warn
+          TOLERATED_WARNINGS: '2056'
         run: .github/scripts/validate-examples.sh "${{ matrix.pattern }}" ${{ matrix.extra_args }}

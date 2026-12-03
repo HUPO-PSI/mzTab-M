@@ -3,7 +3,7 @@
 # the CI workflows (.github/workflows/validate-mztab-*.yml). The per-file logic
 # is shared with CI via .github/scripts/validate-examples.sh.
 #
-#   stable    released jmzTab-m CLI jar from Maven Central (needs Java),
+#   stable    released jmzTab-m CLI jar from the lifs-tools Maven repository (needs Java),
 #             mzTab-M 2.0; warnings fail a file.
 #   snapshot  jmzTab-m 'dev-latest' pre-release (2.1.0-SNAPSHOT) native binary,
 #             mzTab-M 2.1; only errors fail a file. Falls back to the CLI jar
@@ -12,7 +12,10 @@
 # Validators are cached in build/validator/.
 set -uo pipefail
 
-JMZTABM_VERSION="${JMZTABM_VERSION:-1.0.6}"
+JMZTABM_VERSION="${JMZTABM_VERSION:-1.0.8}"
+# SHA-256 of the default stable CLI jar; checked only for that version.
+JMZTABM_SHA256_DEFAULT="0c29bd02ee769a987cb99e2fa3476991423292b3c4ba45ba07889b5c83e88337"
+JMZTABM_DEFAULT_VERSION="1.0.8"
 JMZTABM_REPO="${JMZTABM_REPO:-lifs-tools/jmzTab-m}"
 JMZTABM_TAG="${JMZTABM_TAG:-dev-latest}"
 
@@ -71,8 +74,12 @@ setup_stable() {
   require_java stable
   if [ ! -f "$jar" ] || $REFRESH; then
     $OFFLINE && die "${jar} is not cached; run without --offline."
-    download "https://repo1.maven.org/maven2/de/isas/mztab/jmztabm-cli/${JMZTABM_VERSION}/jmztabm-cli-${JMZTABM_VERSION}.jar" "$jar" \
+    download "https://m.lifs-tools.org/artifactory/lifs-libs-release-local/org/lifs-tools/jmztabm-cli/${JMZTABM_VERSION}/jmztabm-cli-${JMZTABM_VERSION}.jar" "$jar" \
       || die "failed to download jmzTab-m CLI ${JMZTABM_VERSION}."
+  fi
+  if [ "$JMZTABM_VERSION" = "$JMZTABM_DEFAULT_VERSION" ] && [ "$(sha256 "$jar")" != "$JMZTABM_SHA256_DEFAULT" ]; then
+    rm -f "$jar"
+    die "checksum mismatch for ${jar}; the file was removed, run again to re-download."
   fi
   VALIDATOR="java -jar ${jar}"
 }
@@ -148,7 +155,8 @@ run() {
   echo "# ${name} validator (fail on ${fail_on}): ${pattern}"
   echo "################################################################################"
   if [ "$name" = "stable" ]; then validator="$STABLE_VALIDATOR"; else validator="$SNAPSHOT_VALIDATOR"; fi
-  if ! VALIDATOR="$validator" FAIL_ON="$fail_on" "$VALIDATE" "$pattern" "$@"; then
+  # As in CI, the M+S+F profile advisory (Warn-2056) never fails a file.
+  if ! VALIDATOR="$validator" FAIL_ON="$fail_on" TOLERATED_WARNINGS="2056" "$VALIDATE" "$pattern" "$@"; then
     FAILED+=("${name}: ${pattern}")
   fi
 }
