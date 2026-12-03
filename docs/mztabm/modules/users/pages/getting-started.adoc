@@ -6,20 +6,22 @@ You need a plain-text editor and either the https://github.com/lifs-tools/jmztab
 
 == Understanding the Format
 
-An mzTab-M file is a UTF-8 plain-text, tab-delimited file with the extension `.mztab`.
-Each line starts with a two- or three-letter prefix that identifies its section:
+An mzTab-M file is a plain-text, tab-delimited file with the extension `.mztab`; UTF-8 is the preferred encoding.
+Each line starts with a three-letter prefix that identifies its section:
 
 [cols="1,1,3"]
 |===
 |Prefix |Section |Purpose
 
 |`MTD` |Metadata |Experimental context, software, databases, assay definitions
-|`SML` |Small Molecule Summary |One row per reported small molecule
-|`SMF` |Small Molecule Feature |One row per detected feature (optional but recommended)
-|`SME` |Small Molecule Evidence |One row per identification evidence entry (optional but recommended)
+|`SMH`, `SML` |Small Molecule Summary |Header line, then one row per reported small molecule
+|`SFH`, `SMF` |Small Molecule Feature |Header line, then one row per detected feature
+|`SEH`, `SME` |Small Molecule Evidence |Header line, then one row per identification evidence entry
+|`COM` |Comment |Free-text comment; can appear anywhere
 |===
 
-MTD and SML are mandatory; SMF and SME SHOULD be included to fully represent identification evidence.
+MTD is always present; which tables follow depends on the profile, declared in the `mzTab-profile` metadata field.
+See xref:guide/profiles.adoc[] to find the profile that matches your data.
 
 == Validating a File
 
@@ -28,6 +30,7 @@ For command-line use, see the https://github.com/lifs-tools/jmztab-m[jmzTab-m] d
 
 == Next Steps
 
-* Read the xref:file-format.adoc[file format overview] for a detailed description of each section.
+* Read the xref:guide/index.adoc[Hitchhiker's Guide to mzTab-M 2.1], which walks through a complete example file and explains how to write one.
+* Read the xref:file-format.adoc[file format overview] for a short description of each section.
 * Browse xref:examples.adoc[example files] to see how real datasets are represented.
-* Review the xref:validation:profiles.adoc[validation profiles] to understand which fields are required for your reporting level.
+* Use the xref:guide/profiles.adoc#decision-table[decision table] to see which metadata fields each profile makes required.

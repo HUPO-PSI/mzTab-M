@@ -12,8 +12,9 @@ It accepts an mzTab-M file upload and returns a structured validation report lis
 
 . Open the web validator in your browser.
 . Upload your `.mztab` file using the file chooser, or paste the file content into the text area.
-. Select the xref:profiles.adoc[validation profile] that matches your file's `mzTab-mode` declaration.
 . Click *Validate* and review the results.
+
+You do not select the file's profile: the validator reads it from the file's `mzTab-profile` field, or infers it from the tables present when the field is missing (see xref:users:guide/profiles.adoc[]).
 
 == API Access
 
