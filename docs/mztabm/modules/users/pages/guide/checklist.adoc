@@ -48,7 +48,8 @@ xref:developers:specification.adoc#format-specification[Specification: format sp
 G-FILE-04:: Put comments only in lines that start with `COM`.
 xref:developers:specification.adoc#format-specification[Specification: format specification]
 +
-`COM` lines and empty lines can appear anywhere in the file, and most readers ignore them, so do not put data that a reader needs into a comment.
+`COM` lines and empty lines can appear anywhere in the file, and most readers ignore them.
+We recommend not putting data that a reader needs into a comment.
 
 [[G-FILE-05]]
 G-FILE-05:: Write the sections in the order MTD, SML, SMF, SME, with a blank line between two sections.
@@ -67,10 +68,10 @@ xref:developers:specification.adoc#profiles[Specification: profiles]
 The xref:developers:specification.adoc#profiles[specification] says: "An empty table (header line only, no rows) is NOT a substitute for omitting the section."
 A tool that found no features therefore declares a profile without `F` and writes no `SFH` line (see xref:guide/profiles.adoc#decision-table[the decision table]).
 
-.Incorrect: an empty SMF table (breaks G-FILE-07)
+.Incorrect: an empty SMF table (breaks <<G-FILE-07,G-FILE-07>>)
 [source,tsv]
 ----
-SFH	SMF_ID	SME_ID_REFS	SME_ID_REF_ambiguity_code	adduct_ion	isotopomer	exp_mass_to_charge	charge
+SFH	SMF_ID	SME_ID_REFS	SME_ID_REF_ambiguity_code	adduct_ion	isotopomer	exp_mass_to_charge	charge	…
 ----
 
 [[G-FILE-08]]
@@ -102,14 +103,15 @@ G-MTD-02:: Write an `mzTab-ID` that identifies the file in its context, such as 
 xref:developers:schema.adoc#mztab-id[Schema reference: mzTab-ID]
 
 [[G-MTD-03]]
-G-MTD-03:: Declare in `mzTab-profile` the profile that names exactly the tables the file contains.
+G-MTD-03:: We recommend declaring the profile in `mzTab-profile`; a declared profile names exactly the tables the file contains.
 xref:developers:specification.adoc#profiles[Specification: profiles]
 +
 Choose the profile with the xref:guide/profiles.adoc#decision-table[decision table].
-The field can be missing in files written before profiles existed, but the xref:developers:specification.adoc#profiles[specification] asks new files to set it: "New files SHOULD set `mzTab-profile` explicitly."
+The field is optional (files written before profiles existed do not have it), but the xref:developers:specification.adoc#profiles[specification] asks new files to set it: "New files SHOULD set `mzTab-profile` explicitly."
+Whichever profile is declared, the tables follow it: the xref:developers:specification.adoc#profiles[specification] says that "Sections that are NOT required by the declared profile MUST be omitted entirely", and the xref:developers:schema.adoc#table-profiles[schema reference] lists the tables each profile requires.
 A file can declare `M+S+F`, but it is discouraged: it is meant only for an intermediate file or for a deliberate record of feature finding and alignment without identification evidence (see xref:guide/profiles.adoc#msf[When M+S+F fits] and https://github.com/HUPO-PSI/mzTab-M/issues/177[#177]).
 
-.Correct (G-MTD-01 to G-MTD-03)
+.Correct (<<G-MTD-01,G-MTD-01>> to <<G-MTD-03,G-MTD-03>>)
 include::partial$guide/all-features-basics.adoc[]
 
 [[G-MTD-04]]
@@ -128,16 +130,16 @@ xref:developers:specification.adoc#profile-metadata-requirements[Specification: 
 G-MTD-07:: Write at least one `database[n]` when the file reports identifications: when it has an SME table, or when its SML rows carry identifiers.
 xref:developers:specification.adoc#profile-metadata-requirements[Specification: metadata fields whose requirement depends on the profile]
 +
-The xref:guide/profiles.adoc#decision-table[decision table] lists, for each profile, which of the fields in G-MTD-04 to G-MTD-07 it requires.
+The xref:guide/profiles.adoc#decision-table[decision table] lists, for each profile, which of the fields in <<G-MTD-04,G-MTD-04>> to <<G-MTD-07,G-MTD-07>> it requires.
 
-.Correct (G-MTD-04 to G-MTD-06 and G-MTD-13; the `colunit-*` lines belong to G-OPT-06)
+.Correct (<<G-MTD-04,G-MTD-04>> to <<G-MTD-06,G-MTD-06>> and <<G-MTD-13,G-MTD-13>>; the `colunit-*` lines belong to <<G-OPT-06,G-OPT-06>>)
 include::partial$guide/all-features-quantification.adoc[]
 
 [[G-MTD-08]]
-G-MTD-08:: Write at least one `software[n]`, `ms_run[n]` with its `location`, `assay[n]` with its `ms_run_ref`, `study_variable[n]`, `study_variable_group[n]` and `cv[n]`, whatever the profile.
+G-MTD-08:: Write at least one `software[n]`, `ms_run[n]` with its `location`, `assay[n]` with its `ms_run_ref`, `study_variable[n]`, `study_variable_group[n]` and `cv[n]` with its label, full name, version and URI, whatever the profile.
 xref:developers:schema.adoc#metadata-section[Schema reference: metadata section]
 +
-The schema reference marks xref:developers:schema.adoc#software1-n[`software[n\]`], xref:developers:schema.adoc#ms_run1-n-location[`ms_run[n\]-location`], xref:developers:schema.adoc#assay1-n[`assay[n\]`], xref:developers:schema.adoc#assay1-n-ms_run_ref[`assay[n\]-ms_run_ref`], xref:developers:schema.adoc#study_variable1-n[`study_variable[n\]`], xref:developers:schema.adoc#study_variable_group1-n[`study_variable_group[n\]`] and xref:developers:schema.adoc#cv1-n-label[`cv[n\]`] as mandatory.
+The schema reference marks xref:developers:schema.adoc#software1-n[`software[n\]`], xref:developers:schema.adoc#ms_run1-n-location[`ms_run[n\]-location`], xref:developers:schema.adoc#assay1-n[`assay[n\]`], xref:developers:schema.adoc#assay1-n-ms_run_ref[`assay[n\]-ms_run_ref`], xref:developers:schema.adoc#study_variable1-n[`study_variable[n\]`], xref:developers:schema.adoc#study_variable_group1-n[`study_variable_group[n\]`] and the four `cv[n]` fields (xref:developers:schema.adoc#cv1-n-label[`label`], xref:developers:schema.adoc#cv1-n-full_name[`full_name`], xref:developers:schema.adoc#cv1-n-version[`version`] and xref:developers:schema.adoc#cv1-n-uri[`uri`]) as mandatory.
 For study variable groups, the xref:developers:specification.adoc#reporting-factorial-experimental-designs[specification] says: "At least one `study_variable_group` MUST be defined."
 
 [[G-MTD-09]]
@@ -150,8 +152,8 @@ The xref:developers:schema.adoc#ms_run1-n-location[schema reference] says: "If t
 G-MTD-10:: Declare `ms_run[n]-id_format` for every run that a `spectra_ref` points into, and we recommend giving `ms_run[n]-format` with it.
 xref:developers:specification.adoc#use-of-identifiers-for-input-spectra-to-a-search[Specification: identifiers for input spectra]
 +
-A `spectra_ref` is written in the id format of its run (G-REF-04), so a reader needs that format.
-The introduction to xref:developers:schema.adoc#ms_run1-n-location[`ms_run[n\]` in the schema reference] pairs the two fields: "If ms_run[n]-format is present, ms_run[n]-id_format SHOULD also be present".
+A `spectra_ref` is written in the id format of its run (<<G-REF-04,G-REF-04>>), so a reader needs that format.
+The introduction to xref:developers:schema.adoc#ms_run1-n-location[`ms_run[n\]` in the schema reference] pairs the two fields: "If ms_run[n]-id_format is present, ms_run[n]-format SHOULD also be present."
 
 [[G-MTD-11]]
 G-MTD-11:: We recommend a `cv[n]` entry, with label, full name, version and URI, for every vocabulary label that a parameter in the file uses.
@@ -165,7 +167,7 @@ See xref:guide/anatomy.adoc#vocabularies[Controlled vocabularies and databases].
 G-MTD-12:: Give every `database[n]` a `prefix`, a `version` and a `uri`; for the "no database" case, write `null` as prefix and URI.
 xref:developers:schema.adoc#database1-n-prefix[Schema reference: database[n\]-prefix]
 +
-The prefix is the part before the colon in the identifiers that come from the database (G-REF-11).
+The prefix is the part before the colon in the identifiers that come from the database (<<G-REF-10,G-REF-10>>).
 For the version, the xref:developers:schema.adoc#database1-n-version[schema reference] accepts a version number, a date of access or "Unknown" if there is no suitable version.
 
 [[G-MTD-13]]
@@ -184,9 +186,9 @@ G-REF-01:: Point every `[n]` reference in the metadata, such as `assay[n]-sample
 xref:developers:specification.adoc#recommendations-for-reporting-replicates-within-experimental-designs[Specification: replicates within experimental designs]
 +
 The schema reference describes each of these fields as a reference to another object, for example xref:developers:schema.adoc#study_variable1-n-assay_refs[`study_variable[n\]-assay_refs`]: "The assays referenced by this study variable."
-The specification states the rule in so many words for `spectra_ref` (G-REF-03), and it excludes two profiles "because they would contain cross-references that cannot be resolved" (xref:developers:specification.adoc#profiles-not-supported[Profiles that are explicitly not supported]).
+The specification states the rule in so many words for `spectra_ref` (<<G-REF-03,G-REF-03>>), and it excludes two profiles "because they would contain cross-references that cannot be resolved" (xref:developers:specification.adoc#profiles-not-supported[Profiles that are explicitly not supported]).
 
-.Correct (G-REF-01)
+.Correct (<<G-REF-01,G-REF-01>>)
 include::partial$guide/all-features-assays.adoc[]
 
 [[G-REF-02]]
@@ -195,15 +197,16 @@ xref:developers:schema.adoc#study_variable_group1-n-study_variable_refs[Schema r
 +
 The xref:developers:schema.adoc#study_variable_group1-n-study_variable_refs[schema reference] says: "each study variable MUST be referenced by exactly one study variable group."
 
-.Correct (G-REF-02)
+.Correct (<<G-REF-02,G-REF-02>>)
 include::partial$guide/all-features-study-variables.adoc[]
 
 [[G-REF-03]]
-G-REF-03:: Write each `spectra_ref` value as `+ms_run[n]:{SPECTRA_REF}+` or as `ms_run[n]` alone, where `ms_run[n]` is defined in the metadata section.
+G-REF-03:: Write each `spectra_ref` value as `+ms_run[n]:{SPECTRA_REF}+`, or as `ms_run[n]` alone when no spectrum was used for the identification, where `ms_run[n]` is defined in the metadata section.
 xref:developers:specification.adoc#use-of-identifiers-for-input-spectra-to-a-search[Specification: identifiers for input spectra]
 +
 The xref:developers:specification.adoc#use-of-identifiers-for-input-spectra-to-a-search[specification] says: "Each reference MUST be either `+ms_run[n]:{SPECTRA_REF}+` or `ms_run[n]` alone, and `ms_run[n]` MUST be defined in the metadata section."
-The SME rows shown under G-TAB-09 refer to a spectrum in this form.
+The xref:developers:schema.adoc#sme-spectra_ref[schema reference] describes the second form as naming "the ms_run to which the identification is mapped".
+The SME rows shown under <<G-TAB-09,G-TAB-09>> refer to a spectrum in the first form.
 
 [[G-REF-04]]
 G-REF-04:: Write `+{SPECTRA_REF}+` exactly in the form of the id format that `ms_run[n]-id_format` declares, with no other characters before or after it.
@@ -212,77 +215,75 @@ xref:developers:specification.adoc#use-of-identifiers-for-input-spectra-to-a-sea
 The forms are listed in the specification's xref:developers:specification.adoc#table-1[table of nativeID formats]; the specification gives `scan=11665abc` and `xscan=11665` as values that are "not valid for "scan number only nativeID format"".
 
 [[G-REF-05]]
-G-REF-05:: Write `ms_run[n]` alone, without a spectrum identifier, when no spectrum was used for the identification.
-xref:developers:schema.adoc#sme-spectra_ref[Schema reference: spectra_ref]
-+
-The xref:developers:schema.adoc#sme-spectra_ref[schema reference] describes this form as naming "the ms_run to which the identification is mapped".
-
-[[G-REF-06]]
-G-REF-06:: Separate several spectrum references in one `spectra_ref` with `|`, and write no whitespace around `|` or `:`.
+G-REF-05:: Separate several spectrum references in one `spectra_ref` with `|`, and write no whitespace around `|` or `:`.
 xref:developers:specification.adoc#use-of-identifiers-for-input-spectra-to-a-search[Specification: identifiers for input spectra]
 +
 Whitespace inside `+{SPECTRA_REF}+` is part of the value where its format defines it, as in `controllerType=0 controllerNumber=1 scan=5`.
 
-.Incorrect: spaces around `:` and `|` (breaks G-REF-06)
+.Incorrect: spaces around `:` and `|` (breaks <<G-REF-05,G-REF-05>>)
 [source,tsv]
 ----
 SME	…	ms_run[1] : scan=11665 | ms_run[1]:scan=11670	…
 ----
 
-[[G-REF-07]]
-G-REF-07:: When the spectrum used for an identification comes from a separate file, declare that file as another `ms_run[n]`.
+[[G-REF-06]]
+G-REF-06:: When the spectrum used for an identification comes from a separate file, declare that file as another `ms_run[n]`.
 xref:developers:schema.adoc#sme-spectra_ref[Schema reference: spectra_ref]
 +
 The xref:developers:schema.adoc#sme-spectra_ref[schema reference] says: "If a separate spectrum file has been used for the fragmentation spectrum, it MUST be reported in the metadata section as an additional ms_run."
 
-[[G-REF-08]]
-G-REF-08:: Make every value in `SMF_ID_REFS` the `SMF_ID` of a row in the same file, and write `null` when the file has no SMF table (profile `M+S`).
+[[G-REF-07]]
+G-REF-07:: Make every value in `SMF_ID_REFS` the `SMF_ID` of a row in the same file, and write `null` when the file has no SMF table (profile `M+S`).
 xref:developers:specification.adoc#table-profile-crossrefs[Specification: cross-reference rules per profile]
 +
 In an `M+S+F+E` file, the xref:developers:specification.adoc#table-profile-crossrefs[specification's table] requires "at least one valid SMF_ID per SML row".
 
-[[G-REF-09]]
-G-REF-09:: Make every value in `SME_ID_REFS` the `SME_ID` of a row in the same file; write `null` when the file has no SME table or when the feature was not identified.
+[[G-REF-08]]
+G-REF-08:: Make every value in `SME_ID_REFS` the `SME_ID` of a row in the same file; write `null` when the file has no SME table or when the feature was not identified.
 xref:developers:specification.adoc#table-profile-crossrefs[Specification: cross-reference rules per profile]
 +
 In `M+F+E` and `M+S+F+E` files, every identified feature refers to at least one evidence row.
 See xref:guide/anatomy.adoc#tables[The SML, SMF and SME tables] for an identified and an unidentified feature.
 
-[[G-REF-10]]
-G-REF-10:: Refer to every SME row from the `SME_ID_REFS` of at least one SMF row.
+[[G-REF-09]]
+G-REF-09:: Refer to every SME row from the `SME_ID_REFS` of at least one SMF row.
 xref:developers:schema.adoc#table-profiles[Schema reference: profiles]
 +
 The xref:developers:schema.adoc#table-profiles[schema reference] states this for `M+F+E`: "Every SME row MUST be referenced by at least one SMF row via SME_ID_REFS."
 The xref:developers:specification.adoc#profiles-not-supported[specification] explains why it holds in every file with evidence: "SME rows are addressable only through `SME_ID_REFS` on SMF rows".
 
-[[G-REF-11]]
-G-REF-11:: Write each database identifier as the `prefix` of a declared `database[n]`, a colon and the accession, such as `hmdb:HMDB0000162`.
+[[G-REF-10]]
+G-REF-10:: Write each database identifier as the `prefix` of a declared `database[n]`, a colon and the accession, such as `hmdb:HMDB0000162`.
 xref:developers:specification.adoc#referencing-external-resources[Specification: referencing external resources]
 +
 The xref:developers:specification.adoc#referencing-external-resources[specification] says that "the database identifier must be preceded by the resource description (prefix) followed by a colon", with the prefix declared in the metadata section.
 See also xref:developers:schema.adoc#sml-database_identifier[`database_identifier`] in the schema reference.
+In the SME table, a database that gave no putative identification still appears with its prefix; the xref:developers:schema.adoc#sme-database_identifier[schema reference] says: "If no putative identification can be reported for a particular database, it MUST be reported as the database prefix followed by null."
 
-[[G-REF-12]]
-G-REF-12:: Write each `publication[n]` identifier as `pubmed:` with a PubMed ID, `doi:` with a DOI name that begins with `10.`, or `uri:` with an absolute URI; separate several identifiers with `|`, without whitespace, and leave out a publication that has no identifier yet.
+[[G-REF-11]]
+G-REF-11:: Write each `publication[n]` identifier as `pubmed:` with a PubMed ID, `doi:` with a DOI name or `uri:` with an absolute URI.
 xref:developers:schema.adoc#publication1-n[Schema reference: publication[n\]]
 +
+Separate several identifiers with `|`, without whitespace, and leave out a publication that has no identifier yet.
+A DOI name begins with `10.`.
 The xref:developers:schema.adoc#publication1-n[schema reference] says: "There MUST NOT be whitespace around the `|` and `:` separators. Placeholders such as `doi:xxxx` MUST NOT be used".
 A DOI is written without a resolver prefix such as `https://doi.org/`.
 
-.Correct (G-REF-12, in the `publication[1]` line)
+.Correct (<<G-REF-11,G-REF-11>>, in the `publication[1]` line)
 include::partial$guide/all-features-provenance.adoc[]
 
-.Incorrect: whitespace, a resolver prefix in the DOI, and a placeholder (breaks G-REF-12)
+.Incorrect: whitespace, a resolver prefix in the DOI, and a placeholder (breaks <<G-REF-11,G-REF-11>>)
 [source,tsv]
 ----
 MTD	publication[1]	pubmed: 30688441 | doi:https://doi.org/10.1021/acs.analchem.8b04310
 MTD	publication[2]	doi:xxxx
 ----
 
-[[G-REF-13]]
-G-REF-13:: Declare in the metadata every score that the tables report: each SME `id_confidence_measure[n]` column, and the SML `best_id_confidence_measure`, refer to an `id_confidence_measure[n]` of the metadata.
+[[G-REF-12]]
+G-REF-12:: Declare every score that a table reports as an `id_confidence_measure[n]` in the metadata.
 xref:developers:schema.adoc#sme-id_confidence_measure[Schema reference: id_confidence_measure (SME)]
 +
+This covers the SME columns `id_confidence_measure[n]` and the score in the SML column `best_id_confidence_value`.
 The schema reference says of the SME column that "The metadata section reports the type of score used, as id_confidence_measure[n] of type Param", and of xref:developers:schema.adoc#sml-best_id_confidence_value[`best_id_confidence_value`]: "The type of score MUST be defined in the metadata section."
 
 [[value-rules]]
@@ -296,7 +297,7 @@ xref:developers:specification.adoc#encoding-missing-values-zeroes-nulls-infinity
 +
 The xref:developers:specification.adoc#encoding-missing-values-zeroes-nulls-infinity-and-calculation-errors[specification] says: "In the table-based sections there MUST NOT be any empty cells. In case a given property is not available “null” MUST be used".
 
-.Correct (G-VAL-01: an unidentified feature with no abundance in assay 2)
+.Correct (<<G-VAL-01,G-VAL-01>>: an unidentified feature with no abundance in assay 2)
 include::partial$guide/all-features-smf-2.adoc[]
 
 [[G-VAL-02]]
@@ -306,11 +307,13 @@ xref:developers:specification.adoc#encoding-missing-values-zeroes-nulls-infinity
 `NULL`, `Null`, `"null"`, `NA`, `N/A` and `-` do not mark a missing value in mzTab-M.
 
 [[G-VAL-03]]
-G-VAL-03:: Write `null` only in columns and fields that the schema reference marks as nullable.
+G-VAL-03:: Write `null` only in fields that allow it.
 xref:developers:specification.adoc#encoding-missing-values-zeroes-nulls-infinity-and-calculation-errors[Specification: missing values]
 +
 The xref:developers:specification.adoc#encoding-missing-values-zeroes-nulls-infinity-and-calculation-errors[specification] adds that `null` "is only allowed for parameters with "is nullable=True"".
-`SML_ID`, `SMF_ID` and `SME_ID`, for example, are not nullable.
+The schema reference gives this in the "Is Nullable" entry of each field; where that entry disagrees with the field's description and the JSON schema, https://github.com/HUPO-PSI/mzTab-M/blob/main/schema/mzTab_2_1-M.json[`schema/mzTab_2_1-M.json`], the description and the JSON schema win.
+This is the case for the SMF xref:developers:schema.adoc#smf-charge[`charge`] and the SML xref:developers:schema.adoc#sml-best_id_confidence_value[`best_id_confidence_value`]: their "Is Nullable" entry says FALSE, but both allow `null`, and the entry is being corrected.
+The row IDs `SML_ID`, `SMF_ID` and `SME_ID` are never `null` (<<G-TAB-02,G-TAB-02>>).
 
 [[G-VAL-04]]
 G-VAL-04:: Write `NaN` for a number that cannot be calculated, such as a standard error from a single value, and keep `null` for a value that is not available.
@@ -336,7 +339,7 @@ The specification refers to the https://www.w3.org/TR/xmlschema-2/#decimal[xs:de
 G-VAL-07:: Do not use scientific notation: write `0.00000152` and `1520000`, not `1.52E-6` and `1.52e6`.
 xref:developers:specification.adoc#encoding-missing-values-zeroes-nulls-infinity-and-calculation-errors[Specification: missing values]
 +
-This follows from the `xs:decimal` rule (G-VAL-06) and from the sentence quoted under G-VAL-05.
+This follows from the `xs:decimal` rule (<<G-VAL-06,G-VAL-06>>) and from the sentence quoted under <<G-VAL-05,G-VAL-05>>.
 Whether scientific notation should be allowed is an open discussion (https://github.com/HUPO-PSI/mzTab-M/issues/178[#178]); until the specification changes, write plain decimals.
 
 [[G-VAL-08]]
@@ -344,16 +347,16 @@ G-VAL-08:: Never round or format a non-zero value to `0`: write as many decimal 
 xref:developers:specification.adoc#encoding-missing-values-zeroes-nulls-infinity-and-calculation-errors[Specification: missing values]
 +
 Without scientific notation, an exporter that writes numbers with a fixed number of decimals can turn a small abundance such as `0.0000031` into `0`.
-A `0` has its own meaning in the abundance columns (G-VAL-09), so the rounded value says something the data does not.
+A `0` has its own meaning in the abundance columns (<<G-VAL-09,G-VAL-09>>), so the rounded value says something the data does not.
 
-.Incorrect: infinity, scientific notation and a small value rounded to zero (breaks G-VAL-05, G-VAL-07 and G-VAL-08)
+.Incorrect: infinity, scientific notation and a small value rounded to zero (breaks <<G-VAL-05,G-VAL-05>>, <<G-VAL-07,G-VAL-07>> and <<G-VAL-08,G-VAL-08>>)
 [source,tsv]
 ----
 SML	…	INF	1.52E-6	0.000	…
 ----
 
 [[G-VAL-09]]
-G-VAL-09:: In the SML abundance columns, write `null` for a missing quantity and `0` only for a value that is present but cannot be reliably quantified.
+G-VAL-09:: In the SML abundance columns, we recommend `null` for a missing quantity and `0` for a value that is present but not reliably quantifiable.
 xref:developers:schema.adoc#sml-abundance_assay[Schema reference: abundance_assay (SML)]
 +
 The schema reference says for xref:developers:schema.adoc#sml-abundance_assay[`abundance_assay[n\]`] and xref:developers:schema.adoc#sml-abundance_study_variable[`abundance_study_variable[n\]`]: ""null" SHOULD be used to report missing quantities, while zero SHOULD be used to indicate a present but not reliably quantifiable value (e.g. below a minimum noise threshold)."
@@ -375,10 +378,11 @@ xref:developers:specification.adoc#format-specification[Specification: format sp
 Fractional seconds and a time zone, such as `09:45:30.250Z` or `09:45:30+02:00`, can be appended.
 
 [[G-VAL-12]]
-G-VAL-12:: Write every URI, including the values of the `-uri` and `-location` fields, as a valid URI (RFC 3986; RFC 8089 for `file:` URIs).
+G-VAL-12:: Write every URI, including the values of the `-uri` and `-location` fields, as a valid URI (RFC 3986; RFC 8089 for `file:` URIs), or as `null` where the field allows it.
 xref:developers:specification.adoc#format-specification[Specification: format specification]
 +
 The xref:developers:specification.adoc#referencing-external-resources[specification] says: "any external resource reference (suffixed `-uri`, or `-location`) must be provided as a valid URI string."
+`null` is allowed, for example, for an unknown `ms_run[n]-location` (<<G-MTD-09,G-MTD-09>>) and for the URI of the "no database" case (<<G-MTD-12,G-MTD-12>>).
 
 [[G-VAL-13]]
 G-VAL-13:: Write retention times in seconds.
@@ -404,7 +408,7 @@ G-VAL-16:: Separate the items of a list with `|`; we recommend writing a bare `|
 xref:developers:specification.adoc#ambiguity_in_identification[Specification: ambiguity in identification]
 +
 Whether spaces around `|` are allowed in general is an open discussion (https://github.com/HUPO-PSI/mzTab-M/issues/175[#175]).
-For `spectra_ref` (G-REF-06) and `publication[n]` (G-REF-12), the specification already rules them out.
+For `spectra_ref` (<<G-REF-05,G-REF-05>>) and `publication[n]` (<<G-REF-11,G-REF-11>>), the specification already rules them out.
 
 [[table-rules]]
 == Tables (TAB)
@@ -416,7 +420,7 @@ G-TAB-01:: Write every defined column of a table, in the order of the schema ref
 xref:developers:schema.adoc#small-molecule-section[Schema reference: SML section]
 +
 The schema reference says for each table (xref:developers:schema.adoc#small-molecule-section[SML], xref:developers:schema.adoc#small-molecule-feature-section[SMF], xref:developers:schema.adoc#small-molecule-evidence-section[SME]): "All columns are MANDATORY except for "opt_" columns." and "The order of columns MUST follow the order specified below."
-Optional columns come after the defined ones (G-OPT-01).
+Optional columns come after the defined ones (<<G-OPT-01,G-OPT-01>>).
 
 [[G-TAB-02]]
 G-TAB-02:: Give every row an integer ID (`SML_ID`, `SMF_ID` or `SME_ID`) that is unique within the file.
@@ -467,11 +471,11 @@ The specification's xref:developers:specification.adoc#figure-3[figure on eviden
 G-TAB-09:: Rank the candidates for one input in `rank`, from `1` for the best; give tied candidates the same rank, and write `1` when there is no ranking.
 xref:developers:schema.adoc#sme-rank[Schema reference: rank]
 
-.Correct (G-TAB-08, G-TAB-09 and G-REF-03: two candidates for one spectrum)
+.Correct (<<G-TAB-08,G-TAB-08>>, <<G-TAB-09,G-TAB-09>> and <<G-REF-03,G-REF-03>>: two candidates for one spectrum)
 include::partial$guide/all-features-sme-both.adoc[]
 
 [[G-TAB-10]]
-G-TAB-10:: Write `reliability` as a level of the default scale from 1 to 4, or of the scale declared in `small_molecule-identification_reliability` (G-MTD-13).
+G-TAB-10:: Write `reliability` as a level of the default scale from 1 to 4, or of the scale declared in `small_molecule-identification_reliability` (<<G-MTD-13,G-MTD-13>>).
 xref:developers:schema.adoc#sml-reliability[Schema reference: reliability]
 +
 The default levels are identified metabolite (1), putatively annotated compound (2), putatively characterized class (3) and unknown compound (4).
@@ -498,13 +502,13 @@ G-OPT-02:: Start the name of an optional column with `opt_` and the object it be
 xref:developers:specification.adoc#adding-optional-columns[Specification: adding optional columns]
 +
 The xref:developers:specification.adoc#adding-optional-columns[specification] says: "These column headers MUST start with the prefix “opt_” followed by the identifier of the object they reference: assay, study variable, MS run or “global” (if the value relates to all replicates)."
-The `[n]` in the name refers to a defined object (G-REF-01).
+The `[n]` in the name refers to a defined object (<<G-REF-01,G-REF-01>>).
 
 [[G-OPT-03]]
 G-OPT-03:: Use only the characters `A`–`Z`, `a`–`z`, `0`–`9`, `_`, `-`, `[`, `]` and `:` in the name of an optional column.
 xref:developers:specification.adoc#adding-optional-columns[Specification: adding optional columns]
 
-.Incorrect: a space and parentheses in a column name (breaks G-OPT-03)
+.Incorrect: a space and parentheses in a column name (breaks <<G-OPT-03,G-OPT-03>>)
 [source,tsv]
 ----
 SEH	…	opt_global_mass error (ppm)
@@ -524,14 +528,14 @@ The xref:developers:specification.adoc#adding-optional-columns[specification] wa
 A CV accession gives the column a meaning that every reader can look up.
 
 [[G-OPT-06]]
-G-OPT-06:: Give the unit of an optional or other non-abundance column in `colunit-small_molecule`, `colunit-small_molecule_feature` or `colunit-small_molecule_evidence`, as `+{column name}={unit parameter}+`, and never use these fields for abundance columns.
+G-OPT-06:: When you give the unit of an optional or other non-abundance column, give it in `colunit-small_molecule`, `colunit-small_molecule_feature` or `colunit-small_molecule_evidence`, as `+{column name}={unit parameter}+`, and never use these fields for abundance columns.
 xref:developers:schema.adoc#colunit-small_molecule_feature[Schema reference: colunit-small_molecule_feature]
 +
 The xref:developers:schema.adoc#colunit-small_molecule_feature[schema reference] says: "This field MUST NOT be used to define a unit for quantification columns."
-The unit of the abundance columns is set by the quantification unit fields (G-MTD-05).
-The Correct example under G-MTD-07 ends with three `colunit-*` lines.
+The unit of the abundance columns is set by the quantification unit fields (<<G-MTD-05,G-MTD-05>>).
+The Correct example under <<G-MTD-07,G-MTD-07>> ends with three `colunit-*` lines.
 
-.Incorrect: a quantification unit given as a column unit (breaks G-OPT-06)
+.Incorrect: a quantification unit given as a column unit (breaks <<G-OPT-06,G-OPT-06>>)
 [source,tsv]
 ----
 MTD	colunit-small_molecule_feature	abundance_assay[1]=[MS, MS:1001844, MS1 feature area, ]
@@ -542,4 +546,4 @@ G-OPT-07:: We recommend reporting the USI of a matched library spectrum in the S
 xref:developers:specification.adoc#referencing-query-and-library-spectra[Specification: referencing query and library spectra]
 +
 The xref:developers:specification.adoc#referencing-query-and-library-spectra[specification] says: "The USI SHOULD be reported in an optional column of the SME table […] named after the PSI-MS term "related spectrum USI" (MS:1003260). The value MUST be a valid USI, or "null" for rows without a library match."
-The query spectrum itself goes into `spectra_ref` (G-REF-03).
+The query spectrum itself goes into `spectra_ref` (<<G-REF-03,G-REF-03>>).

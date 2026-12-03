@@ -139,6 +139,8 @@ class ChecklistTest(unittest.TestCase):
         duplicates = sorted({rule_id for rule_id in ids if ids.count(rule_id) > 1})
         self.assertEqual(duplicates, [], "duplicate rule IDs")
         self.assertGreaterEqual(len(ids), 25, "fewer than 25 rules")
+        targets = sorted(set(re.findall(r"<<(G-[^,>]+)", text)) - set(ids))
+        self.assertEqual(targets, [], "links to undefined rule IDs")
         ends = [match.start() for match in anchors[1:]] + [len(text)]
         for match, end in zip(anchors, ends):
             rule = text[match.start():end]
