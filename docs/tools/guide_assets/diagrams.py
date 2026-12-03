@@ -192,7 +192,10 @@ def table_links(f: MzTabFile, name: str) -> str:
         key = f"SMF {rid}"
         if not rid:
             continue
-        lines = [key, r.get("adduct_ion", ""), f"m/z {r.get('exp_mass_to_charge', '')}"]
+        adduct = r.get("adduct_ion", "")
+        if adduct.strip() == "null":
+            adduct = "adduct null"
+        lines = [key, adduct, f"m/z {r.get('exp_mass_to_charge', '')}"]
         code = r.get("SME_ID_REF_ambiguity_code")
         if not _is_null(code):
             lines.append(f"ambiguity code {code}")

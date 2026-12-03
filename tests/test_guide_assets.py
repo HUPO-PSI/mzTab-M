@@ -39,7 +39,7 @@ class MzTabReaderTest(unittest.TestCase):
         self.assertEqual(blocks[3].count, 2)
 
     def test_crlf_bom_and_trailing_blank_lines(self):
-        text = "﻿MTD\tmzTab-version\t2.1.0-M\r\nMTD\tmzTab-profile\tM\r\n\r\n\r\n"
+        text = "\ufeffMTD\tmzTab-version\t2.1.0-M\r\nMTD\tmzTab-profile\tM\r\n\r\n\r\n"
         with tempfile.TemporaryDirectory() as tmp:
             p = Path(tmp) / "x.mztab"
             p.write_bytes(text.encode("utf-8"))
@@ -85,6 +85,14 @@ class SnippetTest(unittest.TestCase):
         with self.assertRaises(ValueError) as cm:
             snippets.select_lines(self.f, sel)
         self.assertIn("nothing", str(cm.exception))
+
+    def test_each_mtd_pattern_must_match(self):
+        sel = snippets.Selection(
+            "partly", "x", mtd_keys=(r"sample\[\d+\].*", r"no_such_key"))
+        with self.assertRaises(ValueError) as cm:
+            snippets.select_lines(self.f, sel)
+        self.assertIn("partly", str(cm.exception))
+        self.assertIn("no_such_key", str(cm.exception))
 
     def test_missing_row_id_fails(self):
         sel = snippets.Selection("smf", "x", table="SMF", ids=("99",))
@@ -289,8 +297,9 @@ class DiagramTest(unittest.TestCase):
 
     def test_table_links_all_features(self):
         svg = diagrams.table_links(self.f, "all.mztab")
-        for text in ("SMF 2", "ambiguity code 1", "input 1 · rank 2"):
+        for text in ("SMF 2", "adduct null", "ambiguity code 1", "input 1 · rank 2"):
             self.assertIn(text, svg)
+        self.assertNotIn('text-anchor="middle">null<', svg)
         xml.dom.minidom.parseString(svg)
 
     def test_undefined_reference_is_marked(self):
@@ -414,6 +423,8 @@ class CliTest(unittest.TestCase):
                 self.assertEqual(gga.main(["--check", "--root", tmp]), 1)
             self.assertIn(f"stale: {self.IMG}/old.svg", out.getvalue())
             self.assertIn(f"changed: {self.PART}/all-features-samples.adoc", out.getvalue())
+            self.assertTrue(out.getvalue().endswith(
+                "Run ./gen-docs.sh --guide and commit the result.\n"))
             self.assertEqual(gga.main(["--root", tmp]), 0)
             self.assertFalse((tmp_root / self.IMG / "old.svg").exists())
             out = io.StringIO()

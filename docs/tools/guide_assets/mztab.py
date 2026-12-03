@@ -85,7 +85,7 @@ class MzTabFile:
 
 def read_mztab(path: Path) -> MzTabFile:
     text = Path(path).read_text(encoding="utf-8")
-    if text.startswith("﻿"):
+    if text.startswith("\ufeff"):
         text = text[1:]
     lines: list[Line] = []
     for number, raw in enumerate(text.split("\n"), start=1):

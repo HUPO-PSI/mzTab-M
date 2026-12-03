@@ -19,6 +19,12 @@ class Selection:
 def select_lines(f: MzTabFile, sel: Selection) -> list[Line]:
     if sel.table is None:
         patterns = [re.compile(p) for p in sel.mtd_keys]
+        keys = [ln.cells[1] for ln in f.mtd_lines() if len(ln.cells) > 1]
+        for source, pattern in zip(sel.mtd_keys, patterns):
+            if not any(pattern.fullmatch(key) for key in keys):
+                raise ValueError(
+                    f"selection '{sel.name}': pattern '{source}' matched no "
+                    f"MTD key in {f.path.name}")
         result = [
             ln for ln in f.mtd_lines()
             if len(ln.cells) > 1 and any(p.fullmatch(ln.cells[1]) for p in patterns)

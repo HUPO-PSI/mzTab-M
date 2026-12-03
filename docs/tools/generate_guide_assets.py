@@ -80,7 +80,10 @@ def main(argv: list[str] | None = None) -> int:
         problems.extend(f"stale: {rel}" for rel in stale)
         for line in problems:
             print(line)
-        return 1 if problems else 0
+        if problems:
+            print("Run ./gen-docs.sh --guide and commit the result.")
+            return 1
+        return 0
 
     for rel, content in outputs.items():
         path = root / rel
