@@ -136,6 +136,23 @@ def _boxes(svg):
     }
 
 
+def _rects(svg):
+    doc = xml.dom.minidom.parseString(svg)
+    return {
+        r.getAttribute("data-id"): tuple(int(r.getAttribute(a)) for a in "x y width height".split())
+        for r in doc.getElementsByTagName("rect")
+        if r.getAttribute("data-id")
+    }
+
+
+def _lines(svg):
+    doc = xml.dom.minidom.parseString(svg)
+    return [
+        tuple(int(l.getAttribute(a)) for a in ("x1", "y1", "x2", "y2"))
+        for l in doc.getElementsByTagName("line")
+    ]
+
+
 class SvgLayoutTest(unittest.TestCase):
     def _simple(self, **kw):
         return render_layered(
@@ -163,6 +180,12 @@ class SvgLayoutTest(unittest.TestCase):
         # heading A + a + heading B + 6 nodes + summary
         self.assertEqual(svg.count("<rect"), 10)
         self.assertNotIn(">n7<", svg)
+        rects = _rects(svg)
+        sx, sy, sw, sh = rects["B:more"]
+        ax, ay, aw, ah = rects["a"]
+        (x1, y1, x2, y2), = _lines(svg)
+        self.assertEqual((x1, y1), (ax + aw, ay + ah // 2))
+        self.assertEqual((x2, y2), (sx, sy + sh // 2))
 
     def test_rejects_non_adjacent_edges(self):
         layers = [("", [Node(c, (c,), "com")]) for c in "abc"]
@@ -196,6 +219,44 @@ class SvgLayoutTest(unittest.TestCase):
         doc = xml.dom.minidom.parseString(svg)
         hs = {r.getAttribute("height") for r in doc.getElementsByTagName("rect")}
         self.assertEqual(len(hs), 1)
+
+    def _edge_case(self, direction, edge):
+        svg = render_layered(
+            "T", "D",
+            [("", [Node("a", ("a",), "mtd")]),
+             ("", [Node("b", ("b",), "sml"), Node("c", ("c", "c2", "c3"), "sml")])],
+            [edge], direction=direction)
+        (line,) = _lines(svg)
+        return _rects(svg), line
+
+    def test_edge_endpoints_on_facing_sides(self):
+        def mid(r, side):
+            x, y, w, h = r
+            return {"L": (x, y + h // 2), "R": (x + w, y + h // 2),
+                    "T": (x + w // 2, y), "B": (x + w // 2, y + h)}[side]
+
+        cases = [
+            ("LR", Edge("a", "c"), "R", "L", "a", "c"),  # forward
+            ("LR", Edge("c", "a"), "L", "R", "c", "a"),  # backward
+            ("BT", Edge("a", "c"), "T", "B", "a", "c"),  # forward (layer 1 is above)
+            ("BT", Edge("c", "a"), "B", "T", "c", "a"),  # backward
+        ]
+        for direction, edge, s_side, d_side, src, dst in cases:
+            with self.subTest(direction=direction, edge=edge):
+                rects, (x1, y1, x2, y2) = self._edge_case(direction, edge)
+                self.assertEqual((x1, y1), mid(rects[src], s_side))
+                self.assertEqual((x2, y2), mid(rects[dst], d_side))
+
+    def test_boxes_in_a_layer_do_not_overlap(self):
+        nodes = [Node(f"n{i}", ("x" * 30, "y") if i % 2 else ("z",), "sml") for i in range(9)]
+        for direction in ("LR", "BT"):
+            svg = render_layered("T", "D", [("H", nodes), ("", nodes[:1] and [Node("o", ("o",), "com")])],
+                                 [], direction=direction)
+            rects = [r for k, r in _rects(svg).items() if k != "o"]
+            for i, (x, y, w, h) in enumerate(rects):
+                for (x2, y2, w2, h2) in rects[i + 1:]:
+                    apart = x + w <= x2 or x2 + w2 <= x or y + h <= y2 or y2 + h2 <= y
+                    self.assertTrue(apart, (direction, (x, y, w, h), (x2, y2, w2, h2)))
 
 
 if __name__ == "__main__":
