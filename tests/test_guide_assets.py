@@ -4,6 +4,7 @@ Run from the repository root:
     python3 -m unittest tests.test_guide_assets -v
 """
 import sys
+import time
 import xml.dom.minidom
 import tempfile
 import unittest
@@ -12,7 +13,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "docs" / "tools"))
 
-from guide_assets import mztab, snippets  # noqa: E402
+from guide_assets import diagrams, mztab, snippets  # noqa: E402
 from guide_assets.svg import Edge, Node, render_layered, render_stack  # noqa: E402
 
 ALL_FEATURES = (
@@ -257,6 +258,73 @@ class SvgLayoutTest(unittest.TestCase):
                 for (x2, y2, w2, h2) in rects[i + 1:]:
                     apart = x + w <= x2 or x2 + w2 <= x or y + h <= y2 or y2 + h2 <= y
                     self.assertTrue(apart, (direction, (x, y, w, h), (x2, y2, w2, h2)))
+
+
+class DiagramTest(unittest.TestCase):
+    XCMS = ROOT / "examples" / "2.1" / "xcms+MsIO_0.0.11_MTBLS1820_onlySMF_v2.1.mztab"
+
+    def setUp(self):
+        self.f = mztab.read_mztab(ALL_FEATURES)
+
+    def test_anatomy_all_features(self):
+        svg = diagrams.file_anatomy(self.f, "all.mztab")
+        for text in ("mzTab-profile M+S+F+E", "SME · header + 2 rows", "MTD · "):
+            self.assertIn(text, svg)
+        self.assertIn("SML · header + 1 row<", svg.replace("</text>", "<"))
+        xml.dom.minidom.parseString(svg)
+
+    def test_design_graph_all_features(self):
+        svg = diagrams.design_graph(self.f, "all.mztab")
+        for text in ("study_variable_group[1]", "study_variable[2]", "sample[2]"):
+            self.assertIn(text, svg)
+        xml.dom.minidom.parseString(svg)
+
+    def test_run_graph_shows_protocols_and_files(self):
+        svg = diagrams.run_graph(self.f, "all.mztab")
+        for text in ("protocols: protocol[1]", "run1.mzML", "Q Exactive", "mzML format"):
+            self.assertIn(text, svg)
+        xml.dom.minidom.parseString(svg)
+
+    def test_table_links_all_features(self):
+        svg = diagrams.table_links(self.f, "all.mztab")
+        for text in ("SMF 2", "ambiguity code 1", "input 1 · rank 2"):
+            self.assertIn(text, svg)
+        xml.dom.minidom.parseString(svg)
+
+    def test_undefined_reference_is_marked(self):
+        text = ("MTD\tmzTab-version\t2.1.0-M\n"
+                "MTD\tstudy_variable[1]\tsv\n"
+                "MTD\tstudy_variable[1]-assay_refs\tassay[9]\n")
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "u.mztab"
+            path.write_text(text, encoding="utf-8")
+            f = mztab.read_mztab(path)
+        for build in (diagrams.design_graph, diagrams.run_graph, diagrams.table_links):
+            xml.dom.minidom.parseString(build(f, "u.mztab"))
+        svg = diagrams.design_graph(f, "u.mztab")
+        self.assertIn("assay[9]", svg)
+        self.assertIn("(undefined)", svg)
+
+    def test_large_file_is_summarised(self):
+        f = mztab.read_mztab(self.XCMS)
+        start = time.perf_counter()
+        svg = diagrams.design_graph(f, "xcms")
+        elapsed = time.perf_counter() - start
+        self.assertLess(elapsed, 5)
+        self.assertIn("… and", svg)
+        self.assertLessEqual(svg.count("<rect"), 4 * 8)
+        xml.dom.minidom.parseString(svg)
+
+    def test_profile_lattice(self):
+        svg = diagrams.profile_lattice()
+        for pid in ("M", "M+S", "M+F", "M+E", "M+S+F", "M+F+E", "M+S+E", "M+S+F+E"):
+            self.assertIn(f">{pid}<", svg)
+        self.assertIn("discouraged", svg)
+        self.assertEqual(svg.count("not allowed"), 2)
+        xml.dom.minidom.parseString(svg)
+
+    def test_output_is_deterministic(self):
+        self.assertEqual(diagrams.table_links(self.f, "a"), diagrams.table_links(self.f, "a"))
 
 
 if __name__ == "__main__":
