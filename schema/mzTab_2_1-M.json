@@ -3797,7 +3797,8 @@
         "adduct_ion": {
           "anyOf": [
             {
-              "type": "string"
+              "type": "string",
+              "pattern": "^\\[\\d*M([+-][\\w\\d]+)*\\]\\d*[+-]$"
             },
             {
               "type": "null"
@@ -3823,7 +3824,7 @@
             "enforcement_level": "required",
             "maximum": null,
             "minimum": null,
-            "pattern": "\\[\\d*M([+-][\\w\\d]+)*\\]\\d*[+-]",
+            "pattern": "^\\[\\d*M([+-][\\w\\d]+)*\\]\\d*[+-]$",
             "required": null,
             "value_constraint": null
           }
@@ -4323,7 +4324,7 @@
           "anyOf": [
             {
               "type": "string",
-              "pattern": "\\[\\d*M([-][\\w\\d])\\]\\d*[+-]"
+              "pattern": "^\\[\\d*M([+-][\\w\\d]+)*\\]\\d*[+-]$"
             },
             {
               "type": "null"

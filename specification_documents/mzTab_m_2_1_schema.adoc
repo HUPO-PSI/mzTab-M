@@ -1704,7 +1704,7 @@ SMF	...	1	...
 |*Type* a|Regex
 
 ----
-\[\d*M([-][\w\d])\]\d*[+-]
+^\[\d*M([+-][\w\d]+)*\]\d*[+-]$
 ----
 |*Mandatory* |False
 |*Is Nullable:* |*TRUE*
@@ -2025,7 +2025,7 @@ SME	...	[CHEBI, CHEBI:51088, trimethylsilyl group, 3]	...
 |*Type* a|Regex
 
 ----
-\[\d*M([+-][\w\d]+)*\]\d*[+-]
+^\[\d*M([+-][\w\d]+)*\]\d*[+-]$
 ----
 |*Mandatory* |False
 |*Is Nullable:* |*TRUE*
