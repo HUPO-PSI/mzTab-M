@@ -3,7 +3,8 @@
 
 This page walks through one complete mzTab-M 2.1 file from top to bottom.
 The file is https://github.com/HUPO-PSI/mzTab-M/blob/main/examples/2.1/pending-validator/manual_null_null_all-features_v2.1.mztab[`examples/2.1/pending-validator/manual_null_null_all-features_v2.1.mztab`].
-It is small, but it uses every field of mzTab-M 2.1 and all four tables, so every part of the format appears once.
+It is small, but it uses almost every field of mzTab-M 2.1 and all four tables, so nearly every part of the format appears once.
+The one metadata field it does not show is xref:developers:schema.adoc#derivatization_agent1-n[`derivatization_agent[n\]`], which belongs to derivatization workflows such as GC-MS and will be covered in a workflow chapter.
 It is valid mzTab-M 2.1; it sits in `pending-validator/` only because the reference validator, jmzTab-m, does not yet support all of its features.
 
 The file describes a minimal study: proline measured in human liver cells (hepatocytes) before treatment and one day after.
@@ -37,7 +38,7 @@ The diagram in <<tables>> shows the blocks of the file in order, with the number
 
 Within the metadata section, the fields follow a fixed order.
 The xref:developers:schema.adoc#metadata-section[metadata section of the schema reference] says: "The fields in the metadata section MUST be reported in the order listed below."
-The all-features file follows that order.
+The all-features file follows the order of the objects: `sample[n]` lines come before `ms_run[n]`, `assay[n]`, `study_variable[n]` and so on.
 
 [[mandatory-metadata]]
 == Mandatory metadata
@@ -150,12 +151,9 @@ Protocols describe the steps of sample preparation, data acquisition or data pro
 include::partial$guide/all-features-protocols.adoc[]
 
 xref:developers:schema.adoc#sample_processing1-n[`sample_processing[n\]`] lists processing steps as single parameters.
-A `protocol[n]` describes one step in more detail: its xref:developers:schema.adoc#protocol1-n-type[`type`], a free-text xref:developers:schema.adoc#protocol1-n-description[`description`] and its xref:developers:schema.adoc#protocol1-n-parameters[`parameters`].
+A `protocol[n]` describes one step in more detail: its xref:developers:schema.adoc#protocol1-n-name[`name`], its xref:developers:schema.adoc#protocol1-n-type[`type`], a free-text xref:developers:schema.adoc#protocol1-n-description[`description`] and its xref:developers:schema.adoc#protocol1-n-parameters[`parameters`].
 Assays point to the protocols applied to them through `protocol_refs`.
 A parameter value can itself be a parameter: the extraction solvent is given as the ChEBI term for methanol.
-
-NOTE: The schema reference names the field for a protocol's name xref:developers:schema.adoc#protocol1-n-name[`protocol[n\]-name`].
-The all-features example writes the name on the `protocol[1]` line instead.
 
 [[provenance]]
 == Provenance
@@ -180,18 +178,15 @@ The `cv[n]` lines tell a reader what each label stands for: the vocabulary's ful
 
 include::partial$guide/all-features-vocabularies.adoc[]
 
-The snippet shows the first of eleven vocabularies; the file also declares UO, NCBITaxon, BTO, CL, DOID, NCIT, STATO, MSIO, ChEBI and PRIDE, which covers every label its parameters use except `MIRIAM` (see the note below).
-A reader can only look up a term if it knows the vocabulary and its version, so declare every vocabulary whose label appears in your file.
-The schema reference requires at least one xref:developers:schema.adoc#cv1-n-label[`cv[n\]`] entry, with label, full name, version and URI.
+The snippet shows the first of eleven vocabularies; the file also declares UO, NCBITaxon, BTO, CL, DOID, NCIT, STATO, MSIO, CHEBI and PRIDE.
+The schema reference requires at least one xref:developers:schema.adoc#cv1-n-label[`cv[n\]`] entry, with label, full name, version and URI, and describes the `cv[n]` entries as the controlled vocabularies "used in the mzTab file".
+A reader can only look up a term if it knows the vocabulary and its version, so we recommend declaring every vocabulary whose label appears in your file.
 The specification lists the vocabularies commonly used with mzTab-M in xref:developers:specification.adoc#the-psi-mass-spectrometry-controlled-vocabulary-cv[The PSI Mass Spectrometry Controlled Vocabulary (CV)].
 User parameters such as `[, , injection order, 1]` have no label and need no entry.
 
 xref:developers:schema.adoc#database1-n[`database[n\]`] declares each database that identifiers in the tables come from.
 Its `prefix`, here `hmdb`, is the part before the colon in identifiers such as `hmdb:HMDB0000162`, and `version` and `uri` say which release of the database was searched.
 A `database[n]` entry is required when the file reports identifications (see xref:developers:specification.adoc#profile-metadata-requirements[Metadata fields whose requirement depends on the profile]).
-
-NOTE: `database[1]` names HMDB with the label `MIRIAM`, the registry of database identifiers, and the file has no `cv[n]` entry for `MIRIAM`.
-The schema reference uses the same form in its example.
 
 [[quantification-metadata]]
 == Quantification and identification metadata
@@ -307,8 +302,6 @@ Nothing is known about its adduct, isotopomer or charge, so these are `null` as 
 It has an abundance in assay 1, but none in assay 2 and no drift time, so those cells are `null`.
 No SML row refers to this feature: the file reports it without summarising it as a molecule.
 
-NOTE: The field table of xref:developers:schema.adoc#smf-charge[`charge`] in the schema reference shows "Is Nullable: FALSE", but the field's description and the JSON schema (`schema/mzTab_2_1-M.json`) allow `null` for the SMF `charge`.
-
 [[sme-row-1]]
 === SME row 1: evidence for L-proline
 
@@ -321,8 +314,8 @@ include::partial$guide/all-features-sme-1.adoc[]
 ====
 
 * xref:developers:schema.adoc#sme-evidence_input_id[`evidence_input_id`] names the input data that was searched, here the MS2 spectrum; rows with the same value come from the same input.
-* The identifier columns hold exactly one candidate each.
-In SME, each row is one possible identification; ambiguity shows as several rows, not as `|` lists.
+* The identifier columns hold one candidate each.
+The example uses SME as the caption of xref:developers:specification.adoc#figure-3[the specification's figure on evidence] describes it: each row is one possible identification, so the two candidates appear as two rows rather than as `|` lists.
 * xref:developers:schema.adoc#sme-derivatized_form[`derivatized_form`] is `null` because no derivatized form was analysed.
 * `theoretical_mass_to_charge` is the m/z expected for the candidate with the given adduct and charge, to compare with `exp_mass_to_charge`.
 * xref:developers:schema.adoc#sme-spectra_ref[`spectra_ref`] points to the spectrum: `ms_run[1]` followed by the spectrum's ID in the id format declared for `ms_run[1]`.
@@ -374,7 +367,7 @@ The xref:developers:specification.adoc#ambiguity_in_identification[specification
 
 A table cell is never empty.
 The specification's section xref:developers:specification.adoc#encoding-missing-values-zeroes-nulls-infinity-and-calculation-errors[Encoding missing values, zeroes, nulls, infinity and calculation errors] says: "In the table-based sections there MUST NOT be any empty cells."
-Two special values take the place of a missing number:
+Two special values take the place of a number:
 
 `null`:: There is no data.
 Write it exactly as `null`, in lower case and without quotes.
@@ -390,8 +383,10 @@ Scientific notation, such as `1.5E5`, is not allowed either: numbers are plain d
 The xref:developers:specification.adoc#encoding-missing-values-zeroes-nulls-infinity-and-calculation-errors[specification] says: "Scientific notation and infinity is explicitly not supported."
 Whether scientific notation should be allowed is an open discussion (https://github.com/HUPO-PSI/mzTab-M/issues/178[#178]).
 
-When a molecule was not found in an assay, an exporter can write `null` (no value was measured) or `0` (zero abundance).
-The specification leaves this decision to the exporter, "based on best understanding of the case in hand".
+When a molecule was not found in an assay, an exporter has to choose between `null` and `0`.
+The xref:developers:specification.adoc#encoding-missing-values-zeroes-nulls-infinity-and-calculation-errors[specification] expects export software to decide, "based on best understanding of the case in hand".
+For the SML abundance columns, the schema reference adds guidance (xref:developers:schema.adoc#sml-abundance_assay[`abundance_assay[n\]`], xref:developers:schema.adoc#sml-abundance_study_variable[`abundance_study_variable[n\]`]): "“null” SHOULD be used to report missing quantities, while zero SHOULD be used to indicate a present but not reliably quantifiable value (e.g. below a minimum noise threshold)."
+For the SMF xref:developers:schema.adoc#smf-abundance_assay[`abundance_assay[n\]`] it says only: "Null or zero values may be reported as appropriate."
 What `0` should mean, and how to report limits of detection and quantification, is an open discussion (https://github.com/HUPO-PSI/mzTab-M/issues/173[#173]).
 
 [[optional-columns]]

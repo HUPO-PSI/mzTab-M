@@ -32,7 +32,8 @@ The guide describes the current rules and links to the open discussions:
 
 == How to read the examples
 
-Every mzTab line shown in the guide is copied by a script from an example file in the https://github.com/HUPO-PSI/mzTab-M/tree/main/examples[`examples/` folder] of the repository; none is typed by hand.
+Every mzTab line shown in the guide is copied by a script from an example file in the https://github.com/HUPO-PSI/mzTab-M/tree/main/examples[`examples/` folder] of the repository.
+The only lines typed by hand are counter-examples on the checklist page, which are marked as incorrect.
 The diagrams are generated from the same files.
 If an example changes, the snippets and diagrams are generated again, so they always match the file.
 
@@ -41,7 +42,7 @@ In the browser, tabs show as wide gaps between the fields.
 * Table rows (`SML`, `SMF` and `SME` lines) are wide.
 Each row is therefore also shown as a two-column table that lists every column with its value.
 Values in these tables are shown exactly as they appear in the file: a `|` inside a value is part of the value (it separates list items), not a table border.
-* The walkthrough uses `manual_null_null_all-features_v2.1.mztab`, a small hand-written file that uses every field of mzTab-M 2.1 and all four tables.
+* The walkthrough uses `manual_null_null_all-features_v2.1.mztab`, a small hand-written file that uses almost every field of mzTab-M 2.1 (all but `derivatization_agent[n]`) and all four tables.
 It is valid mzTab-M 2.1.
 It sits in https://github.com/HUPO-PSI/mzTab-M/tree/main/examples/2.1/pending-validator[`examples/2.1/pending-validator/`] because the reference validator, https://github.com/lifs-tools/jmzTab-m[jmzTab-m], does not yet support all of its features, so the validator may report errors for parts of it.
 

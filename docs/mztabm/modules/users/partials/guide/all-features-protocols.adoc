@@ -2,7 +2,7 @@
 [source,tsv]
 ----
 MTD	sample_processing[1]	[MSIO, MSIO:0000146, centrifugation, ]
-MTD	protocol[1]	extraction
+MTD	protocol[1]-name	extraction
 MTD	protocol[1]-type	[MSIO, MSIO:0000141, metabolite extraction, ]
 MTD	protocol[1]-description	Cells were extracted with cold methanol and the supernatant was collected after centrifugation.
 MTD	protocol[1]-parameters	[, , extraction solvent, [CHEBI, CHEBI:17790, methanol, ]]|[, , extraction temperature, -20 C]
