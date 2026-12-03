@@ -45,6 +45,8 @@ GUIDE_XREF_RE = re.compile(r"xref:(?:users:guide/|guide/|\./)([^#\[]+\.adoc)(?:#
 DELIMITER_RE = re.compile(r"^(-{4,}|\.{4,}|={4,}|\*{4,}|_{4,}|\+{4,}|\|===+|--)\s*$")
 INCORRECT_TITLE_RE = re.compile(r"^\.Incorrect\b")
 ATTRIBUTE_LINE_RE = re.compile(r"^\[[^\]]*\]\s*$")
+# Stable checklist rule IDs, e.g. G-VAL-01.
+CHECKLIST_ID_RE = r"^G-(FILE|MTD|REF|VAL|TAB|OPT)-\d{2}$"
 
 
 def guide_pages():
@@ -113,7 +115,7 @@ class GuidePagesExistTest(unittest.TestCase):
         nav = USERS_NAV.read_text(encoding="utf-8")
         self.assertIn("xref:guide/index.adoc[", nav)
         positions = []
-        for name in ("anatomy", "profiles", "workflows"):
+        for name in ("anatomy", "profiles", "checklist", "workflows"):
             entry = f"** xref:guide/{name}.adoc["
             self.assertIn(entry, nav)
             positions.append(nav.index(entry))
@@ -122,6 +124,29 @@ class GuidePagesExistTest(unittest.TestCase):
     def test_profiles_page_has_decision_table_anchor(self):
         text = (GUIDE_PAGES / "profiles.adoc").read_text(encoding="utf-8")
         self.assertRegex(text, r"(?m)^\[\[decision-table\]\]\n== ")
+
+
+class ChecklistTest(unittest.TestCase):
+    def test_checklist_rules(self):
+        """Rule anchors are well-formed and unique, and every rule cites its source."""
+        path = GUIDE_PAGES / "checklist.adoc"
+        self.assertTrue(path.is_file(), f"missing {path}")
+        text = path.read_text(encoding="utf-8")
+        anchors = list(re.finditer(r"^\[\[(G-[^\],]*)[\],]", text, re.M))
+        ids = [match.group(1) for match in anchors]
+        for rule_id in ids:
+            self.assertRegex(rule_id, CHECKLIST_ID_RE, f"malformed rule ID {rule_id}")
+        duplicates = sorted({rule_id for rule_id in ids if ids.count(rule_id) > 1})
+        self.assertEqual(duplicates, [], "duplicate rule IDs")
+        self.assertGreaterEqual(len(ids), 25, "fewer than 25 rules")
+        ends = [match.start() for match in anchors[1:]] + [len(text)]
+        for match, end in zip(anchors, ends):
+            rule = text[match.start():end]
+            self.assertRegex(
+                rule,
+                r"xref:developers:(specification|schema)\.adoc#",
+                f"{match.group(1)} cites no specification or schema section",
+            )
 
 
 class GuidePageReferencesTest(unittest.TestCase):

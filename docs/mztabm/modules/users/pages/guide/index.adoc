@@ -50,10 +50,8 @@ It sits in https://github.com/HUPO-PSI/mzTab-M/tree/main/examples/2.1/pending-va
 
 * xref:guide/anatomy.adoc[] walks through the all-features example from top to bottom: file basics, metadata, the experimental design, the three tables, ambiguous identifications, missing values and optional columns.
 * xref:guide/profiles.adoc[] helps you choose the profile that matches what your tool produces, and shows which metadata fields each profile makes required.
-* An authoring checklist will collect numbered rules, each backed by a section of the specification.
+* xref:guide/checklist.adoc[] collects numbered rules for writing a file, each with a stable ID and a link to the section of the specification or schema reference it comes from.
 * xref:guide/workflows.adoc[] lists the planned chapters for common workflows and the example each will use.
-
-// TODO(Task 9): link the checklist
 
 [[for-ai-agents-and-tool-authors]]
 == For AI agents and tool authors
@@ -68,7 +66,6 @@ Files in `examples/2.1/` validate with the current jmzTab-m snapshot; files in `
 . This guide, which explains the three sources above.
 
 To decide which profile a file should declare and which metadata that requires, use the xref:guide/profiles.adoc#decision-table[decision table on the profiles page].
-When you write or check a file, apply the rules of the authoring checklist.
-// TODO(Task 9): link the checklist
+When you write or check a file, apply the rules of the xref:guide/checklist.adoc[authoring checklist].
 Each rule there has a stable ID and links to the specification section that backs it, so you can cite it in an issue or a review.
 Do not treat the open discussions listed above as rules.
