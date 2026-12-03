@@ -161,6 +161,7 @@ xref:developers:schema.adoc#cv1-n-label[Schema reference: cv[n\]]
 +
 The schema reference describes the `cv[n]` entries as the "labels of the controlled vocabularies/ontologies used in the mzTab file", and a reader can only look up a term if it knows its vocabulary and version.
 User parameters such as `[, , injection order, 1]` have no label and need no entry.
+The all-features example does not declare the `MIRIAM` label that its `database[1]` uses; the specification does not say whether registry labels need a `cv[n]` entry.
 See xref:guide/anatomy.adoc#vocabularies[Controlled vocabularies and databases].
 
 [[G-MTD-12]]
@@ -312,7 +313,7 @@ xref:developers:specification.adoc#encoding-missing-values-zeroes-nulls-infinity
 +
 The xref:developers:specification.adoc#encoding-missing-values-zeroes-nulls-infinity-and-calculation-errors[specification] adds that `null` "is only allowed for parameters with "is nullable=True"".
 The schema reference gives this in the "Is Nullable" entry of each field; where that entry disagrees with the field's description and the JSON schema, https://github.com/HUPO-PSI/mzTab-M/blob/main/schema/mzTab_2_1-M.json[`schema/mzTab_2_1-M.json`], the description and the JSON schema win.
-This is the case for the SMF xref:developers:schema.adoc#smf-charge[`charge`] and the SML xref:developers:schema.adoc#sml-best_id_confidence_value[`best_id_confidence_value`]: their "Is Nullable" entry says FALSE, but both allow `null`, and the entry is being corrected.
+This is the case for the SMF xref:developers:schema.adoc#smf-charge[`charge`] and the SML xref:developers:schema.adoc#sml-best_id_confidence_value[`best_id_confidence_value`]: their "Is Nullable" entry says FALSE, but both allow `null`, and the entry is being corrected (https://github.com/HUPO-PSI/mzTab-M/issues/171[#171]).
 The row IDs `SML_ID`, `SMF_ID` and `SME_ID` are never `null` (<<G-TAB-02,G-TAB-02>>).
 
 [[G-VAL-04]]

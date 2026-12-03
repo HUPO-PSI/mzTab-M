@@ -38,6 +38,9 @@ MZTAB_PREFIXES = ("MTD", "SMH", "SML", "SFH", "SMF", "SEH", "SME", "COM")
 
 INCLUDE_RE = re.compile(r"^include::partial\$guide/([^\[]+)\[")
 IMAGE_RE = re.compile(r"image::?guide/([^\[]+)\[")
+# An image macro with a quoted alt text: name of the SVG and the alt text.
+IMAGE_ALT_RE = re.compile(r'image::?guide/([^\[]+\.svg)\["([^"]*)"')
+NUMBER_RE = re.compile(r"\d+(?:\.\d+)?")
 XREF_RE = re.compile(r"xref:developers:(specification|schema)\.adoc#([^\[]+)\[")
 # Antora resolves `xref:guide/x.adoc` from the module's pages root and `xref:./x.adoc`
 # from the current page's folder; both name a page in the guide folder here.
@@ -55,6 +58,12 @@ def guide_pages():
     if not pages:
         raise AssertionError(f"no guide pages found in {GUIDE_PAGES}")
     return pages
+
+
+def svg_text(path):
+    """Return the text content of an SVG file (title, desc and labels)."""
+    from xml.etree import ElementTree
+    return " ".join(ElementTree.parse(path).getroot().itertext())
 
 
 def has_anchor(text, anchor):
@@ -169,6 +178,20 @@ class GuidePageReferencesTest(unittest.TestCase):
                 self.assertTrue(
                     target.is_file(), f"{page.name}: missing image {target.name}"
                 )
+
+    def test_image_alt_numbers_match_diagram(self):
+        """Every number in a hand-written alt text appears in the generated SVG."""
+        checked = 0
+        for page in guide_pages():
+            for name, alt in IMAGE_ALT_RE.findall(page.read_text(encoding="utf-8")):
+                in_svg = set(NUMBER_RE.findall(svg_text(GUIDE_IMAGES / name)))
+                for number in NUMBER_RE.findall(alt):
+                    self.assertIn(
+                        number, in_svg,
+                        f"{page.name}: alt text of {name} has {number}, the diagram does not",
+                    )
+                checked += 1
+        self.assertGreater(checked, 0, "no image alt texts found")
 
     def test_spec_and_schema_anchors_exist(self):
         sources = {

@@ -163,9 +163,9 @@ image::guide/lipidomics-anatomy.svg["Blocks of manual_null_null_lipidomics_v2.1.
 
 Without a summary table, every evidence row is reached from a feature.
 Feature 1 has the adduct `+[M+H]1++` and refers to evidence row 1, which is named "LacCer d18:1/12:0".
-Features 2 to 4 have no adduct; each refers to one evidence row (2 to 4) that names a fragment of Cer d18:1/24:0:
+Features 2 to 4 give their adduct as `null`; each refers to one evidence row (2 to 4) that names a fragment of Cer d18:1/24:0:
 
-image::guide/lipidomics-table-links.svg["Links between table rows of the lipidomics example: SMF 1 (adduct [M+H]1+, m/z 650.6432) refers to SME 1 (LacCer d18:1/12:0, input 1, rank 1); SMF 2, 3 and 4 (m/z 252.2677, 264.2689 and 282.2788, no adduct) refer to SME 2, 3 and 4, fragments of Cer d18:1/24:0 (input 2, rank 1)."]
+image::guide/lipidomics-table-links.svg["Links between table rows of the lipidomics example: SMF 1 (adduct [M+H]1+, m/z 650.6432) refers to SME 1 (LacCer d18:1/12:0, input 1, rank 1); SMF 2, 3 and 4 (adduct null; m/z 252.2677, 264.2689 and 282.2788) refer to SME 2, 3 and 4, fragments of Cer d18:1/24:0 (input 2, rank 1)."]
 
 [[example-m-s-f-e]]
 === M+S+F+E: the full result

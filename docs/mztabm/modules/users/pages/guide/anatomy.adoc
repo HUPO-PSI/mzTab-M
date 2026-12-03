@@ -184,6 +184,8 @@ The schema reference requires at least one xref:developers:schema.adoc#cv1-n-lab
 A reader can only look up a term if it knows the vocabulary and its version, so we recommend declaring every vocabulary whose label appears in your file.
 The specification lists the vocabularies commonly used with mzTab-M in xref:developers:specification.adoc#the-psi-mass-spectrometry-controlled-vocabulary-cv[The PSI Mass Spectrometry Controlled Vocabulary (CV)].
 User parameters such as `[, , injection order, 1]` have no label and need no entry.
+This example does not follow that recommendation everywhere: its `database[1]` uses the label `MIRIAM`, and the file has no `cv[n]` entry for it.
+The specification does not say whether registry labels such as `MIRIAM` need a `cv[n]` entry, and xref:guide/checklist.adoc#G-MTD-11[G-MTD-11] is a recommendation, not a rule.
 
 xref:developers:schema.adoc#database1-n[`database[n\]`] declares each database that identifiers in the tables come from.
 Its `prefix`, here `hmdb`, is the part before the colon in identifiers such as `hmdb:HMDB0000162`, and `version` and `uri` say which release of the database was searched.
@@ -239,7 +241,7 @@ image::guide/all-features-anatomy.svg["Blocks of the all-features example in fil
 The rows refer to each other by ID.
 An SML row lists its features in `SMF_ID_REFS`, and an SMF row lists its evidence in `SME_ID_REFS`:
 
-image::guide/all-features-table-links.svg["Links between table rows of the all-features example: SML 1 (L-Proline or D-Proline) refers to SMF 1; SMF 1 (adduct [M+H]1+, m/z 116.0703, ambiguity code 1) refers to SME 1 (L-Proline, input 1, rank 1) and SME 2 (D-Proline, input 1, rank 2); SMF 2 (m/z 245.1102) refers to no evidence."]
+image::guide/all-features-table-links.svg["Links between table rows of the all-features example: SML 1 (L-Proline or D-Proline) refers to SMF 1; SMF 1 (adduct [M+H]1+, m/z 116.0703, ambiguity code 1) refers to SME 1 (L-Proline, input 1, rank 1) and SME 2 (D-Proline, input 1, rank 2); SMF 2 (adduct null, m/z 245.1102) refers to no evidence."]
 
 The rows are explained one at a time below.
 Each is shown as a table of columns and values; the raw line, for copying, is behind the "Raw line" toggle.
@@ -373,7 +375,9 @@ Two special values take the place of a number:
 `null`:: There is no data.
 Write it exactly as `null`, in lower case and without quotes.
 In the all-features file, <<smf-row-2,SMF row 2>> uses `null` for its unknown evidence references, adduct and charge, and for its abundance in assay 2.
-`null` is allowed only in columns that the schema reference marks as nullable.
+Not every field may be `null`.
+The schema reference says which ones in each field's "Is Nullable" entry, but where that entry disagrees with the field's description and the JSON schema, the description and the JSON schema decide.
+The SMF `charge` used above and the SML `best_id_confidence_value` are such cases: their entry says FALSE, but both allow `null` (see xref:guide/checklist.adoc#G-VAL-03[G-VAL-03]).
 
 `NaN`:: There is data, but the number cannot be calculated.
 In <<sml-row-1,SML row 1>>, `abundance_variation_study_variable[1]` and `[2]` are `NaN`: each study variable has a single assay, and a standard error cannot be calculated from one value.

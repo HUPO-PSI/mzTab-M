@@ -63,6 +63,8 @@ It is the normative text.
 . The JSON schema, https://github.com/HUPO-PSI/mzTab-M/blob/main/schema/mzTab_2_1-M.json[`schema/mzTab_2_1-M.json`], which defines every metadata object and field in machine-readable form (see the xref:developers:schema.adoc[schema reference]).
 . The example files in https://github.com/HUPO-PSI/mzTab-M/tree/main/examples[`examples/`].
 Files in `examples/2.1/` validate with the current jmzTab-m snapshot; files in `examples/2.1/pending-validator/` are valid 2.1 but use features the validator does not support yet.
+Tool exports in `examples/` may deviate from the xref:guide/checklist.adoc[checklist]: some `+examples/2.1/xcms…_onlySMF.mztab+` files, for example, are 2.0.0-M exports with no profile.
+The hand-written `+manual_*+` files are the reference.
 . This guide, which explains the three sources above.
 
 To decide which profile a file should declare and which metadata that requires, use the xref:guide/profiles.adoc#decision-table[decision table on the profiles page].
