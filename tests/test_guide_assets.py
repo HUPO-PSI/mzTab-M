@@ -107,3 +107,22 @@ class SnippetTest(unittest.TestCase):
         out = snippets.render_columns(["a", "b"], ["null", "NaN"], "x")
         self.assertIn("`+null+`", out)
         self.assertIn("`+NaN+`", out)
+
+    def test_columns_length_mismatch_fails(self):
+        with self.assertRaises(ValueError):
+            snippets.render_columns(["a", "b"], ["1"], "x")
+        with self.assertRaises(ValueError):
+            snippets.render_columns(["a"], ["1", "2"], "x")
+
+    def test_columns_empty_value_is_empty_cell(self):
+        out = snippets.render_columns(["a", "b"], ["", "v"], "x")
+        self.assertIn("\n|a |\n", out)
+
+    def test_columns_closing_sequence_fails(self):
+        with self.assertRaises(ValueError) as cm:
+            snippets.render_columns(["colx"], ["a+`b"], "x")
+        self.assertIn("colx", str(cm.exception))
+
+    def test_columns_asterisk_and_hash_literal(self):
+        out = snippets.render_columns(["a"], ["*bold* #x"], "x")
+        self.assertIn("|a |`+*bold* #x+`", out)

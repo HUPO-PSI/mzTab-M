@@ -61,7 +61,17 @@ def _escape(text: str) -> str:
 def render_columns(header: list[str], row: list[str], source: str) -> str:
     out = [_comment(source).rstrip("\n"), '[cols="2,3",options="header"]',
            "|===", "|Column |Value"]
+    if len(header) != len(row):
+        raise ValueError(
+            f"header has {len(header)} columns but row has {len(row)} values")
     for column, value in zip(header, row):
-        out.append(f"|{_escape(column)} |`+{_escape(value)}+`")
+        if "+`" in value:
+            raise ValueError(
+                f"value of column '{column}' contains '+`' and cannot be "
+                "written as literal passthrough")
+        if value == "":
+            out.append(f"|{_escape(column)} |")
+        else:
+            out.append(f"|{_escape(column)} |`+{_escape(value)}+`")
     out.append("|===")
     return "\n".join(out) + "\n"
