@@ -14,7 +14,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "docs" / "tools"))
 
-from guide_assets import diagrams, mztab, snippets  # noqa: E402
+import generate_guide_assets as gga  # noqa: E402
+from guide_assets import config, diagrams, mztab, snippets  # noqa: E402
 from guide_assets.svg import Edge, Node, render_layered, render_stack  # noqa: E402
 
 ALL_FEATURES = (
@@ -376,6 +377,49 @@ class DiagramTest(unittest.TestCase):
 
     def test_output_is_deterministic(self):
         self.assertEqual(diagrams.table_links(self.f, "a"), diagrams.table_links(self.f, "a"))
+
+
+class CliTest(unittest.TestCase):
+    IMG = "docs/mztabm/modules/users/images/guide"
+    PART = "docs/mztabm/modules/users/partials/guide"
+
+    def test_build_outputs_is_deterministic(self):
+        self.assertEqual(gga.build_outputs(ROOT), gga.build_outputs(ROOT))
+
+    def test_expected_outputs_exist(self):
+        keys = gga.build_outputs(ROOT).keys()
+        for key in (
+            f"{self.IMG}/profile-lattice.svg",
+            f"{self.IMG}/all-features-table-links.svg",
+            f"{self.PART}/all-features-samples.adoc",
+            f"{self.PART}/all-features-sme-1-columns.adoc",
+        ):
+            self.assertIn(key, keys)
+
+    def test_check_reports_stale_and_changed(self):
+        import contextlib
+        import io
+        import shutil
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_root = Path(tmp)
+            for rel in config.EXAMPLES.values():
+                (tmp_root / rel).parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy(ROOT / rel, tmp_root / rel)
+            self.assertEqual(gga.main(["--root", tmp]), 0)
+            (tmp_root / self.IMG / "old.svg").write_text("<svg/>", encoding="utf-8")
+            changed = tmp_root / self.PART / "all-features-samples.adoc"
+            changed.write_text("changed\n", encoding="utf-8")
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                self.assertEqual(gga.main(["--check", "--root", tmp]), 1)
+            self.assertIn(f"stale: {self.IMG}/old.svg", out.getvalue())
+            self.assertIn(f"changed: {self.PART}/all-features-samples.adoc", out.getvalue())
+            self.assertEqual(gga.main(["--root", tmp]), 0)
+            self.assertFalse((tmp_root / self.IMG / "old.svg").exists())
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                self.assertEqual(gga.main(["--check", "--root", tmp]), 0)
+            self.assertEqual(out.getvalue(), "")
 
 
 if __name__ == "__main__":
