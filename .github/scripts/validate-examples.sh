@@ -7,10 +7,14 @@
 # Usage: validate-examples.sh <glob pattern> [extra validator args...]
 #
 # Environment:
-#   VALIDATOR  Command that runs the jmzTab-m CLI, e.g. "java -jar jmztabm-cli-1.0.6.jar"
+#   VALIDATOR  Command that runs the jmzTab-m CLI, e.g. "java -jar jmztabm-cli-1.0.8.jar"
 #              or "./jmztabm-validator".
 #   FAIL_ON    "warn" (default): [Warn-…] and [Error-…] messages fail a file.
 #              "error": only [Error-…] messages fail a file; warnings are annotated.
+#   TOLERATED_WARNINGS
+#              Space-separated warning codes that never fail a file, even with
+#              FAIL_ON=warn, e.g. "2056" for the M+S+F profile advisory, which
+#              the specification tolerates. They are still reported.
 #
 # A non-zero validator exit code that is not explained by reported messages
 # (e.g. a parser crash) always fails the file.
@@ -20,6 +24,7 @@ PATTERN="${1:?usage: validate-examples.sh <glob pattern> [extra validator args..
 shift
 EXTRA_ARGS=("$@")
 FAIL_ON="${FAIL_ON:-warn}"
+TOLERATED_WARNINGS="${TOLERATED_WARNINGS:-}"
 read -r -a VALIDATOR_CMD <<< "${VALIDATOR:?VALIDATOR must be set}"
 SUMMARY="${GITHUB_STEP_SUMMARY:-/dev/null}"
 GHA=false
@@ -102,11 +107,16 @@ for file in "${FILES[@]}"; do
 
   ERRORS=$(grep -c '^\[Error-' "$OUTPUT")
   WARNS=$(grep -c '^\[Warn-' "$OUTPUT")
+  # Warnings that fail a file under FAIL_ON=warn: all except the tolerated codes.
+  FAILING_WARNS=$WARNS
+  for code in $TOLERATED_WARNINGS; do
+    FAILING_WARNS=$((FAILING_WARNS - $(grep -c "^\[Warn-${code}\]" "$OUTPUT")))
+  done
   INFOS=$(grep -c '^\[Info-' "$OUTPUT")
   $GHA && annotate "$file" "$OUTPUT"
 
   RESULT="✅ passed"
-  if [ "$ERRORS" -gt 0 ] || { [ "$FAIL_ON" = "warn" ] && [ "$WARNS" -gt 0 ]; }; then
+  if [ "$ERRORS" -gt 0 ] || { [ "$FAIL_ON" = "warn" ] && [ "$FAILING_WARNS" -gt 0 ]; }; then
     RESULT="❌ failed"
   elif [ "$EXIT_CODE" -ne 0 ] && [ "$ERRORS" -eq 0 ] && [ "$WARNS" -eq 0 ]; then
     RESULT="❌ failed (exit code ${EXIT_CODE})"

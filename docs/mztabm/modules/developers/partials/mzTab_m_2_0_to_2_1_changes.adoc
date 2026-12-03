@@ -4,7 +4,7 @@
 |===
 | Section | v2.0 elements | v2.1 elements | Added | Removed | Changed
 
-| Metadata (MTD) Section | 62 | 76 | 16 | 2 | 60
+| Metadata (MTD) Section | 61 | 77 | 17 | 1 | 60
 
 | Small Molecule (SML) Section | 17 | 17 | 0 | 0 | 17
 
@@ -30,7 +30,7 @@ OPTIONAL; if absent (e.g. legacy mzTab-M 2.0 files, or files written before prof
 | False
 | —
 
-| `contact[1-n]-orcid`
+| `contact[n]-orcid`
 a| The contact's orcid id, without https prefix.
 | Regex +
  +
@@ -38,85 +38,93 @@ a| The contact's orcid id, without https prefix.
 | False
 | —
 
-| `ms_run[1-n]-parameters`
+| `ms_run[n]-usi_identifier`
+a| An identifier for the MS run based on the Universal Spectrum Identifier (USI) specification. Implied within the USI is an MS run identifier. Every deposited MS run can be referenced with a shortened form: `mzspec:<collection>:<msRun>`. More info on the standard can be found: https://www.psidev.info/usi. +
+Since an MS run may be represented in several formats (with potentially slightly different data associated with the spectrum), a format suffix MAY be specified (e.g. `mzspec:<collection>:<msRun>.RAW`) to signify that a specific file type is meant. +
+If specified, the format suffix should align with the ms_run[n]-format parameter and the ms_run[n]-location suffix defined in the metadata section.
+| String
+| False
+| —
+
+| `ms_run[n]-parameters`
 a| Additional parameters of the assay, separated by bars.
 | Parameter List
 | False
 | —
 
-| `assay[1-n]-protocol_refs`
+| `assay[n]-protocol_refs`
 a| The protocol(s) referenced by this assay.
 | Integer List
 | False
 | —
 
-| `assay[1-n]-parameters`
+| `assay[n]-parameters`
 a| Additional parameters of the assay, separated by bars.
 | Parameter List
 | False
 | —
 
-| `study_variable[1-n]-ms_run_refs`
+| `study_variable[n]-ms_run_refs`
 a| The ms run(s) referenced by this study variable.
 | Integer List
 | False
 | —
 
-| `study_variable_group[1-n]`
+| `study_variable_group[n]`
 a| The study variable group name.
 | Parameter
 | *True*
 | —
 
-| `study_variable_group[1-n]-description`
+| `study_variable_group[n]-description`
 a| Description of the study variable group.
 | String
 | False
 | —
 
-| `study_variable_group[1-n]-type`
+| `study_variable_group[n]-type`
 a| The study variable group type, as defined by the parameter.
 | Parameter
 | False
 | —
 
-| `study_variable_group[1-n]-datatype`
+| `study_variable_group[n]-datatype`
 a| The datatype of the group variable, which determines how they can be encoded and parsed in mzTab-M files, and how the values could be handled in programming languages.
 | String
 | False
 | —
 
-| `study_variable_group[1-n]-unit`
+| `study_variable_group[n]-unit`
 a| The study variable group unit, as defined by the parameter.
 | Parameter
 | False
 | —
 
-| `study_variable_group[1-n]-study_variable_refs`
+| `study_variable_group[n]-study_variable_refs`
 a| Bar-separated references to the study variables that belong to this study variable group. This is the sole link between study variables and their group: each study variable MUST be referenced by exactly one study variable group.
 | Integer List
 | False
 | —
 
-| `protocol[1-n]-name`
+| `protocol[n]-name`
 a| The protocol name.
 | String
 | *True*
 | —
 
-| `protocol[1-n]-type`
+| `protocol[n]-type`
 a| The protocol type, as defined by the parameter.
 | Parameter
 | *True*
 | —
 
-| `protocol[1-n]-description`
+| `protocol[n]-description`
 a| Description of the protocol.
 | String
 | False
 | —
 
-| `protocol[1-n]-parameters`
+| `protocol[n]-parameters`
 a| The protocol parameters.
 | Parameter List
 | False
@@ -129,15 +137,6 @@ a| The protocol parameters.
 [cols="20,~,10,10,10",options="header"]
 |===
 | Column/Field | Description | Type | Mandatory | Nullable
-
-| `ms_run[1-n]-usi_identifier`
-a| An identifier for the MS run based on the Universal Spectrum Identifier (USI) specification. +
-Implied within the USI is an MS run identifier. Every deposited MS run can be referenced with a shortened form: `mzspec:<collection>:<msRun>`. More info on the standard can be found: https://www.psidev.info/usi. +
-Since an MS run may be represented in several formats (with potentially slightly different data associated with the spectrum), a format suffix MAY be specified (e.g. `mzspec:<collection>:<msRun>.RAW`) to signify that a specific file type is meant. +
-If specified, the format suffix should align with the ms_run[1-n]-format parameter and the ms_run[1-n]-location suffix defined in the metadata section.
-| String
-| False
-| —
 
 | `study_variable[1-n]-factors`
 a| Additional parameters or factors, separated by bars, that are known about study variables allowing the capture of more complex, such as nested designs.
@@ -461,7 +460,7 @@ MTD	instrument[1]-detector	[MS, MS:1000253, electron multiplier, ]
 
 ==== `software[1-n]`
 
-NOTE: ⚠️ Changed fields: Description, Mandatory, Example
+NOTE: ⚠️ Changed fields: Description, Example
 
 [cols="15,~,~",options="header"]
 |===
@@ -475,7 +474,7 @@ a| *The software utilized.*
 a| Parameter
 a| Parameter
 
-| Mandatory | *True* | *False*
+| Mandatory | True | True
 
 | Nullable | — | —
 
@@ -526,7 +525,7 @@ MTD	software[1]-setting[1]	Mass tolerance = 5 ppm
 
 ==== `publication[1-n]`
 
-NOTE: ⚠️ Changed fields: Description, Type, Mandatory, Example
+NOTE: ⚠️ Changed fields: Description, Type, Example
 
 [cols="15,~,~",options="header"]
 |===
@@ -548,7 +547,7 @@ There MUST NOT be whitespace around the `{vbar}` and `:` separators. Placeholder
 a| *String*
 a| *String List*
 
-| Mandatory | *False* | *True*
+| Mandatory | False | False
 
 | Nullable | — | —
 
@@ -739,7 +738,7 @@ a| *Mandatory when the file contains quantified molecules (an SML or SMF section
 a| Parameter
 a| Parameter
 
-| Mandatory | *True* | *False*
+| Mandatory | *True* | *Conditional, depends on the profile (see Profiles)*
 
 | Nullable | — | —
 
@@ -1000,7 +999,7 @@ NOTE: ⚠️ Changed fields: Description, Example
 
 | Description
 a| *Location of the external data file e.g. raw files on which analysis has been performed. If the actual location of the MS run is unknown, a “null” MUST be used as a place holder value, since the [1-n] cardinality is referenced elsewhere. If pre-fractionation has been performed, then [1-n] ms_runs SHOULD be created per assay.*
-a| *The location of the MS run's data file, as a URI. It SHOULD be an absolute URI including its scheme, e.g. `file:///data/run01.mzML`, `https://…` or `ftp://…`. If the location is unknown, `null` MUST be used: the field cannot be left out, since `ms_run[1-n]` is referenced elsewhere in the file.*
+a| *The location of the MS run's data file, as a URI. It SHOULD be an absolute URI including its scheme, e.g. `file:///data/run01.mzML`, `https://…` or `ftp://…`. If the location is unknown, `null` MUST be used: the field cannot be left out, since `ms_run[n]` is referenced elsewhere in the file.*
 
 | Type
 a| URI
@@ -1118,35 +1117,6 @@ MTD ms_run[2]-id_format [MS, MS:1000774, multiple peak list nativeID format, ]
 a| ....
 MTD	ms_run[1]-id_format	[MS, MS:1001530, mzML unique identifier, ]
 ....
-
-|===
-
-==== `ms_run[1-n]-usi_identifier` 🔴 _(Removed in v2.1)_
-
-[cols="15,~,~",options="header"]
-|===
-| Field | v2.0 | v2.1
-
-| Description
-a| An identifier for the MS run based on the Universal Spectrum Identifier (USI) specification. +
-Implied within the USI is an MS run identifier. Every deposited MS run can be referenced with a shortened form: `mzspec:<collection>:<msRun>`. More info on the standard can be found: https://www.psidev.info/usi. +
-Since an MS run may be represented in several formats (with potentially slightly different data associated with the spectrum), a format suffix MAY be specified (e.g. `mzspec:<collection>:<msRun>.RAW`) to signify that a specific file type is meant. +
-If specified, the format suffix should align with the ms_run[1-n]-format parameter and the ms_run[1-n]-location suffix defined in the metadata section.
-a| _(not present)_
-
-| Type
-a| String
-a| _(not present)_
-
-| Mandatory | False | _(not present)_
-
-| Nullable | — | _(not present)_
-
-| Example
-a| ....
-MTD ms_run[1]-usi_identifier mzspec:PXD000561:Adult_Frontalcortex_bRP_Elite_85_f09
-....
-a| _(not present)_
 
 |===
 
@@ -1773,7 +1743,7 @@ MTD	cv[1]-uri	https://github.com/HUPO-PSI/psi-ms-CV
 
 ==== `database[1-n]`
 
-NOTE: ⚠️ Changed fields: Description, Type, Example
+NOTE: ⚠️ Changed fields: Description, Type, Mandatory, Example
 
 [cols="15,~,~",options="header"]
 |===
@@ -1789,7 +1759,7 @@ a| *The database name.*
 a| *Param*
 a| *Database List*
 
-| Mandatory | True | True
+| Mandatory | *True* | *Conditional, depends on the profile (see Profiles)*
 
 | Nullable | — | —
 
@@ -1964,7 +1934,7 @@ a| *Mandatory when the Small Molecule (SML) section is present; optional otherwi
 a| Parameter
 a| Parameter
 
-| Mandatory | *True* | *False*
+| Mandatory | *True* | *Conditional, depends on the profile (see Profiles)*
 
 | Nullable | — | —
 
@@ -1994,7 +1964,7 @@ a| *Mandatory when the Small Molecule Feature (SMF) section is present; optional
 a| Parameter
 a| Parameter
 
-| Mandatory | *True (if SMF section is being reported)* | *False*
+| Mandatory | *True (if SMF section is being reported)* | *Conditional, depends on the profile (see Profiles)*
 
 | Nullable | — | —
 
@@ -2051,7 +2021,7 @@ NOTE: ⚠️ Changed fields: Description, Type, Mandatory, Example
 | Description
 a| *The type of small molecule confidence measures or scores MUST be reported as a CV parameter [1-n]. The CV parameter definition should formally state whether the ordering is high to low or vice versa. The order of the scores SHOULD reflect their importance for the identification and be used to determine the identification’s rank.*
 a| *Mandatory when the Small Molecule Evidence (SME) section is present; optional otherwise. Small molecule identification confidence metrics.<br/>Scoring System +
-- Use CV parameters numbered `[1-n]` +
+- Use CV parameters numbered `[1]`, `[2]`, ... +
 - Define score direction (high-to-low or low-to-high) +
 - Order by importance for identification ranking +
  +
@@ -2061,7 +2031,7 @@ Scores determine confidence in molecular identifications*
 a| *Parameter*
 a| *Parameter List*
 
-| Mandatory | *True* | *False*
+| Mandatory | *True* | *Conditional, depends on the profile (see Profiles)*
 
 | Nullable | — | —
 
@@ -2210,7 +2180,7 @@ MTD	mzTab-profile	M+S+F+E
 
 |===
 
-==== `contact[1-n]-orcid` 🟢 _(Added in v2.1)_
+==== `contact[n]-orcid` 🟢 _(Added in v2.1)_
 
 [cols="15,~,~",options="header"]
 |===
@@ -2238,7 +2208,35 @@ MTD	contact[1]-orcid	0000-0002-1825-0097
 
 |===
 
-==== `ms_run[1-n]-parameters` 🟢 _(Added in v2.1)_
+==== `ms_run[n]-usi_identifier` 🟢 _(Added in v2.1)_
+
+[cols="15,~,~",options="header"]
+|===
+| Field | v2.0 | v2.1
+
+| Description
+a| _(not present)_
+a| An identifier for the MS run based on the Universal Spectrum Identifier (USI) specification. Implied within the USI is an MS run identifier. Every deposited MS run can be referenced with a shortened form: `mzspec:<collection>:<msRun>`. More info on the standard can be found: https://www.psidev.info/usi. +
+Since an MS run may be represented in several formats (with potentially slightly different data associated with the spectrum), a format suffix MAY be specified (e.g. `mzspec:<collection>:<msRun>.RAW`) to signify that a specific file type is meant. +
+If specified, the format suffix should align with the ms_run[n]-format parameter and the ms_run[n]-location suffix defined in the metadata section.
+
+| Type
+a| _(not present)_
+a| String
+
+| Mandatory | _(not present)_ | False
+
+| Nullable | _(not present)_ | —
+
+| Example
+a| _(not present)_
+a| ....
+MTD	ms_run[1]-usi_identifier	mzspec:PXD000561:Adult_Frontalcortex_bRP_Elite_85_f09
+....
+
+|===
+
+==== `ms_run[n]-parameters` 🟢 _(Added in v2.1)_
 
 [cols="15,~,~",options="header"]
 |===
@@ -2264,7 +2262,7 @@ MTD	ms_run[1]-parameter[1]	[MS, MS:1000031, instrument model, [MS, MS:1000449, L
 
 |===
 
-==== `assay[1-n]-protocol_refs` 🟢 _(Added in v2.1)_
+==== `assay[n]-protocol_refs` 🟢 _(Added in v2.1)_
 
 [cols="15,~,~",options="header"]
 |===
@@ -2285,12 +2283,12 @@ a| Integer List
 | Example
 a| _(not present)_
 a| ....
-MTD	assay[1]-protocol_ref	protocol[1]\| protocol[2]
+MTD	assay[1]-protocol_refs	protocol[1]\| protocol[2]
 ....
 
 |===
 
-==== `assay[1-n]-parameters` 🟢 _(Added in v2.1)_
+==== `assay[n]-parameters` 🟢 _(Added in v2.1)_
 
 [cols="15,~,~",options="header"]
 |===
@@ -2316,7 +2314,7 @@ MTD	assay[1]-parameter[1]	[MS, MS:1000031, instrument model, [MS, MS:1000449, LT
 
 |===
 
-==== `study_variable[1-n]-ms_run_refs` 🟢 _(Added in v2.1)_
+==== `study_variable[n]-ms_run_refs` 🟢 _(Added in v2.1)_
 
 [cols="15,~,~",options="header"]
 |===
@@ -2342,7 +2340,7 @@ MTD	study_variable[1]-ms_run_ref	ms_run[1]\| ms_run[2]
 
 |===
 
-==== `study_variable_group[1-n]` 🟢 _(Added in v2.1)_
+==== `study_variable_group[n]` 🟢 _(Added in v2.1)_
 
 [cols="15,~,~",options="header"]
 |===
@@ -2382,7 +2380,7 @@ MTD	study_variable[2]-assay_refs	assay[4]\| assay[5]\| assay[6]
 
 |===
 
-==== `study_variable_group[1-n]-description` 🟢 _(Added in v2.1)_
+==== `study_variable_group[n]-description` 🟢 _(Added in v2.1)_
 
 [cols="15,~,~",options="header"]
 |===
@@ -2408,7 +2406,7 @@ MTD	study_variable_group[1]-description	Biological sex of the donor
 
 |===
 
-==== `study_variable_group[1-n]-type` 🟢 _(Added in v2.1)_
+==== `study_variable_group[n]-type` 🟢 _(Added in v2.1)_
 
 [cols="15,~,~",options="header"]
 |===
@@ -2434,7 +2432,7 @@ MTD	study_variable_group[1]-type	[STATO, STATO:0000252, categorical variable, ]
 
 |===
 
-==== `study_variable_group[1-n]-datatype` 🟢 _(Added in v2.1)_
+==== `study_variable_group[n]-datatype` 🟢 _(Added in v2.1)_
 
 [cols="15,~,~",options="header"]
 |===
@@ -2489,7 +2487,7 @@ MTD	study_variable[3]	[NCIT, NCIT:C20197, Male, ]
 
 |===
 
-==== `study_variable_group[1-n]-unit` 🟢 _(Added in v2.1)_
+==== `study_variable_group[n]-unit` 🟢 _(Added in v2.1)_
 
 [cols="15,~,~",options="header"]
 |===
@@ -2515,7 +2513,7 @@ MTD	study_variable_group[1]-unit	[UO, UO:0000033, day, ]
 
 |===
 
-==== `study_variable_group[1-n]-study_variable_refs` 🟢 _(Added in v2.1)_
+==== `study_variable_group[n]-study_variable_refs` 🟢 _(Added in v2.1)_
 
 [cols="15,~,~",options="header"]
 |===
@@ -2541,7 +2539,7 @@ MTD	study_variable_group[1]-study_variable_refs	study_variable[1]\| study_variab
 
 |===
 
-==== `protocol[1-n]-name` 🟢 _(Added in v2.1)_
+==== `protocol[n]-name` 🟢 _(Added in v2.1)_
 
 [cols="15,~,~",options="header"]
 |===
@@ -2567,7 +2565,7 @@ MTD	protocol[1]-name	Sample preparation
 
 |===
 
-==== `protocol[1-n]-type` 🟢 _(Added in v2.1)_
+==== `protocol[n]-type` 🟢 _(Added in v2.1)_
 
 [cols="15,~,~",options="header"]
 |===
@@ -2593,7 +2591,7 @@ MTD	protocol[1]-type	[MSIO, MSIO:0000141, metabolite extraction, ]
 
 |===
 
-==== `protocol[1-n]-description` 🟢 _(Added in v2.1)_
+==== `protocol[n]-description` 🟢 _(Added in v2.1)_
 
 [cols="15,~,~",options="header"]
 |===
@@ -2619,7 +2617,7 @@ MTD	protocol[1]-description	Proteins were precipitated with cold methanol and th
 
 |===
 
-==== `protocol[1-n]-parameters` 🟢 _(Added in v2.1)_
+==== `protocol[n]-parameters` 🟢 _(Added in v2.1)_
 
 [cols="15,~,~",options="header"]
 |===
@@ -3200,15 +3198,15 @@ SML	...	0.3	...
 
 ==== `abundance_study_variable[1-n]`
 
-NOTE: ⚠️ Changed fields: Type, Mandatory, Example
+NOTE: ⚠️ Changed fields: Description, Type, Mandatory, Example
 
 [cols="15,~,~",options="header"]
 |===
 | Field | v2.0 | v2.1
 
 | Description
-a| The small molecule’s abundance in all the study variables described in the metadata section (study_variable[1-n]_average_function), calculated using the method as described in the Metadata section (default = arithmetic mean across assays). Null or zero values may be reported as appropriate. "null" SHOULD be used to report missing quantities, while zero SHOULD be used to indicate a present but not reliably quantifiable value (e.g. below a minimum noise threshold).
-a| The small molecule’s abundance in all the study variables described in the metadata section (study_variable[1-n]_average_function), calculated using the method as described in the Metadata section (default = arithmetic mean across assays). Null or zero values may be reported as appropriate. "null" SHOULD be used to report missing quantities, while zero SHOULD be used to indicate a present but not reliably quantifiable value (e.g. below a minimum noise threshold).
+a| *The small molecule’s abundance in all the study variables described in the metadata section (study_variable[1-n]_average_function), calculated using the method as described in the Metadata section (default = arithmetic mean across assays). Null or zero values may be reported as appropriate. "null" SHOULD be used to report missing quantities, while zero SHOULD be used to indicate a present but not reliably quantifiable value (e.g. below a minimum noise threshold).*
+a| *The small molecule’s abundance in all the study variables described in the metadata section (study_variable[n]_average_function), calculated using the method as described in the Metadata section (default = arithmetic mean across assays). Null or zero values may be reported as appropriate. "null" SHOULD be used to report missing quantities, while zero SHOULD be used to indicate a present but not reliably quantifiable value (e.g. below a minimum noise threshold).*
 
 | Type
 a| *Double*
@@ -3240,7 +3238,7 @@ NOTE: ⚠️ Changed fields: Description, Type, Mandatory, Example
 
 | Description
 a| *A measure of the variability of the study variable abundance measurement, calculated using the method as described in the metadata section (study_variable[1-n]_average_function), with a  default = arithmethic co-efficient of variation of the small molecule’s abundance in the given study variable.*
-a| *TA measure of the variability of the study variable abundance measurement, calculated using the method as described in the metadata section (study_variable[1-n]_average_function), with a default = arithmethic co-efficient of variation of the small molecule’s abundance in the given study variable.*
+a| *TA measure of the variability of the study variable abundance measurement, calculated using the method as described in the metadata section (study_variable[n]_average_function), with a default = arithmethic co-efficient of variation of the small molecule’s abundance in the given study variable.*
 
 | Type
 a| *Double*
@@ -3777,7 +3775,7 @@ This could include additionally a chemical class or an identifier to a spectral 
  +
 For the “no database” case, "null" must be used. The unprefixed use of "null" is prohibited for any other case. +
 If no putative identification can be reported for a particular database, it MUST be reported as the database prefix followed by null.*
-a| *The putative identification for the small molecule sourced from an external database, using the same prefix specified in database[1-n]-prefix. +
+a| *The putative identification for the small molecule sourced from an external database, using the same prefix specified in database[n]-prefix. +
  +
 This could include additionally a chemical class or an identifier to a spectral library entity, even if its actual identity is unknown. +
  +
@@ -4249,15 +4247,15 @@ SME	...	[MS, MS:1000511, ms level, 2]	...
 
 ==== `id_confidence_measure[1-n]`
 
-NOTE: ⚠️ Changed fields: Type, Mandatory, Example
+NOTE: ⚠️ Changed fields: Description, Type, Mandatory, Example
 
 [cols="15,~,~",options="header"]
 |===
 | Field | v2.0 | v2.1
 
 | Description
-a| Any statistical value or score for the identification. The metadata section reports the type of score used, as id_confidence_measure[1-n] of type Param.
-a| Any statistical value or score for the identification. The metadata section reports the type of score used, as id_confidence_measure[1-n] of type Param.
+a| *Any statistical value or score for the identification. The metadata section reports the type of score used, as id_confidence_measure[1-n] of type Param.*
+a| *Any statistical value or score for the identification. The metadata section reports the type of score used, as id_confidence_measure[n] of type Param.*
 
 | Type
 a| *Double*

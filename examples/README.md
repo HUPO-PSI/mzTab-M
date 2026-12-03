@@ -7,7 +7,7 @@ against the matching jmzTab-m validator in CI:
 
 - **`2.0/`** — files that conform to mzTab-M **2.0.0**. Validated by
   [`validate-mztab-stable.yml`](../.github/workflows/validate-mztab-stable.yml)
-  with the released jmzTab-m CLI **1.0.6**. These must validate cleanly.
+  with the released jmzTab-m CLI **1.0.8**. These must validate cleanly.
   `validate-mztab-snapshot.yml` additionally validates them with the 2.1
   validator, to check backward compatibility. Failures there are reported but
   do not fail the workflow.
@@ -19,6 +19,10 @@ against the matching jmzTab-m validator in CI:
   pre-release (currently **2.1.0-SNAPSHOT**). Validation errors fail a file;
   warnings (e.g. `Warn-2056` for the tolerated `M+S+F` profile) are reported as
   annotations only.
+
+- **`2.1/pending-validator/`** — valid mzTab-M 2.1 files that use features the
+  jmzTab-m validator does not support yet. They are not validated in CI and move
+  to `2.1/` once the validator supports them.
 
 A file belongs in `2.1/` only if it genuinely requires 2.1 features; anything
 that still validates under 2.0.0 stays in `2.0/`.
