@@ -17,7 +17,8 @@ env:
   JMZTABM_VERSION: '1.0.8'
   # SHA-256 of jmztabm-cli-${JMZTABM_VERSION}.jar, as listed by the lifs-tools Maven repository.
   JMZTABM_SHA256: '0c29bd02ee769a987cb99e2fa3476991423292b3c4ba45ba07889b5c83e88337'
-  JAVA_VERSION: '21'
+  # jmzTab-m CLI 1.0.8 is compiled for Java 24 (class file version 68); 25 is the current LTS.
+  JAVA_VERSION: '25'
   JAVA_DISTRIBUTION: 'temurin'
 
 jobs:

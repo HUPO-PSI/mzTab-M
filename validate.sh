@@ -64,14 +64,22 @@ sha256() {
   if command -v sha256sum > /dev/null; then sha256sum "$1"; else shasum -a 256 "$1"; fi | cut -d' ' -f1
 }
 
+# Usage: require_java <validator name> [minimum Java major version]
 require_java() {
   command -v java > /dev/null || die "the $1 validator needs Java on the PATH."
+  local min="${2:-}" major
+  [ -n "$min" ] || return 0
+  major="$(java -version 2>&1 | sed -n 's/.* version "\([0-9]*\).*/\1/p' | head -n 1)"
+  if [ -n "$major" ] && [ "$major" -lt "$min" ]; then
+    die "the $1 validator needs Java ${min} or newer, found Java ${major}."
+  fi
 }
 
 # Sets VALIDATOR to the command running the stable jmzTab-m CLI.
 setup_stable() {
   local jar="${CACHE_DIR}/jmztabm-cli-${JMZTABM_VERSION}.jar"
-  require_java stable
+  # jmzTab-m CLI 1.0.8 is compiled for Java 24.
+  require_java stable 24
   if [ ! -f "$jar" ] || $REFRESH; then
     $OFFLINE && die "${jar} is not cached; run without --offline."
     download "https://m.lifs-tools.org/artifactory/lifs-libs-release-local/org/lifs-tools/jmztabm-cli/${JMZTABM_VERSION}/jmztabm-cli-${JMZTABM_VERSION}.jar" "$jar" \
