@@ -101,7 +101,7 @@ class SnippetTest(unittest.TestCase):
         out = snippets.render_columns(
             ["database_identifier", "adduct_ion"], ["hmdb:A|hmdb:B", "[M+H]1+"], "x")
         self.assertIn("|database_identifier |`+hmdb:A\\|hmdb:B+`", out)
-        self.assertIn("|adduct_ion |`+[M+H]1+`", out)
+        self.assertIn("|adduct_ion |`+[M+H]1++`", out)
 
     def test_columns_keep_null_and_nan(self):
         out = snippets.render_columns(["a", "b"], ["null", "NaN"], "x")
