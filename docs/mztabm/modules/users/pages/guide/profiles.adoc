@@ -8,6 +8,7 @@ A file declares its profile in the xref:developers:schema.adoc#mztab-profile[`mz
 
 This page helps you, as the developer of an exporter, pick the profile that matches what your tool produces.
 The rules come from the xref:developers:specification.adoc#profiles[Profiles] section of the specification; the tables each profile contains are listed in the xref:developers:schema.adoc#table-profiles[profile table of the schema reference].
+That table does not list `M+S+F` yet (see <<msf>>).
 
 [[decision-table]]
 == Decision table
@@ -56,11 +57,11 @@ The specification's table names the profiles for each field but does not list `M
 
 A field that the profile does not require may still be given.
 If it describes a table the file does not contain, the xref:developers:specification.adoc#profile-metadata-requirements[specification] says that "a validator SHOULD accept the file but emit an informational message noting the profile/content mismatch".
-Two of the examples below do this.
+Three of the examples below do this: the `M`, `M+S` and `M+F` examples.
 
 Declare the profile explicitly, and leave out the tables your profile does not contain.
 The xref:developers:specification.adoc#profiles[specification] is strict about the second point: "Sections that are NOT required by the declared profile MUST be omitted entirely — no header line and no rows. An empty table (header line only, no rows) is NOT a substitute for omitting the section."
-So a tool that found no features writes no `SFH` header line, rather than a header with no rows below it.
+So a tool that found no features declares a profile without `F` (for example `M`) and writes no `SFH` line, rather than a header with no rows below it.
 
 [[lattice]]
 == How the profiles relate
@@ -100,10 +101,12 @@ A file may declare it, but it is meant for two cases only:
 * an intermediate file, for example the output of one step of a pipeline before the evidence table is added, and
 * a deliberate record of feature finding and alignment, with a summary, that does not record evidence for identification.
 
-For anything else, choose `M+S` if your tool reports a summary only, or `M+S+F+E` if it has features and identifications.
+For anything else, choose `M+S` if your tool reports a summary only, `M+F` if it reports features without identification and without a summary, or `M+S+F+E` if it has features and identifications.
 
-The specification text ("Five profiles are defined") and the schema's list of values for `mzTab-profile` do not yet include `M+S+F`.
-Aligning them with the lattice is tracked in https://github.com/HUPO-PSI/mzTab-M/issues/177[#177].
+The specification does not reflect this decision of the working group yet.
+Its xref:developers:specification.adoc#profiles[Profiles] section says "Five profiles are defined", the xref:developers:schema.adoc#table-profiles[profile table of the schema reference] begins "Five profiles are defined:" and omits `M+S+F`, and the schema's list of values for `mzTab-profile` does not include it.
+The same paragraph of the specification that calls `M+S+F` "permitted but discouraged" goes on to say that it is kept only for backwards compatibility and is not recommended for new files, which leaves no room for the deliberate record described above.
+Aligning all of these with the working group's decision is tracked in https://github.com/HUPO-PSI/mzTab-M/issues/177[#177].
 No example file uses `M+S+F` yet.
 
 [[examples]]
@@ -117,13 +120,14 @@ The diagrams show the blocks of each file in order, with the number of lines in 
 
 https://github.com/HUPO-PSI/mzTab-M/blob/main/examples/2.1/manual_null_MTD-only.mztab[`manual_null_MTD-only.mztab`] is a hand-written file that declares the design of a study and reports no results yet.
 It consists of comment and metadata lines only.
+It also gives `quantification_method` and a `database[1]` entry ("no database"), which the `M` profile does not require; `quantification_method` describes the `SML` or `SMF` tables, which the file does not have, so a validator accepts it with an informational message.
 
 image::guide/mtd-only-anatomy.svg["Blocks of manual_null_MTD-only.mztab in file order: 3 COM lines and 50 MTD lines, no tables; the declared profile is M."]
 
 [[example-m-s]]
 === M+S: summary only
 
-https://github.com/HUPO-PSI/mzTab-M/blob/main/examples/2.1/lipidcompass-script_226ea96_MTD_SML_LCS-00001-01_v2.1.mztab[`lipidcompass-script_226ea96_MTD_SML_LCS-00001-01_v2.1.mztab`] reports lipid concentrations read from a supplementary table of the Singapore Integrative Omics Study, as its first comment line says.
+https://github.com/HUPO-PSI/mzTab-M/blob/main/examples/2.1/lipidcompass-script_226ea96_MTD_SML_LCS-00001-01_v2.1.mztab[`lipidcompass-script_226ea96_MTD_SML_LCS-00001-01_v2.1.mztab`] reports lipid concentrations from the Singapore Integrative Omics Study, as its `title` and `description` say; its first comment line notes that the values were read from a supplementary table.
 It has many samples and assays, which makes the metadata section long, and one `SML` row per lipid.
 It has no features and no evidence.
 
@@ -158,7 +162,8 @@ https://github.com/HUPO-PSI/mzTab-M/blob/main/examples/2.1/manual_null_null_lipi
 image::guide/lipidomics-anatomy.svg["Blocks of manual_null_null_lipidomics_v2.1.mztab in file order: 1 COM line, 60 MTD lines, 1 COM line, the SMF header and 4 rows, 2 COM lines, the SME header and 4 rows; the declared profile is M+F+E."]
 
 Without a summary table, every evidence row is reached from a feature.
-Feature 1 is the precursor ion; features 2 to 4 are fragment ions, each with the evidence that identifies it:
+Feature 1 has the adduct `+[M+H]1++` and refers to evidence row 1, which is named "LacCer d18:1/12:0".
+Features 2 to 4 have no adduct; each refers to one evidence row (2 to 4) that names a fragment of Cer d18:1/24:0:
 
 image::guide/lipidomics-table-links.svg["Links between table rows of the lipidomics example: SMF 1 (adduct [M+H]1+, m/z 650.6432) refers to SME 1 (LacCer d18:1/12:0, input 1, rank 1); SMF 2, 3 and 4 (m/z 252.2677, 264.2689 and 282.2788, no adduct) refer to SME 2, 3 and 4, fragments of Cer d18:1/24:0 (input 2, rank 1)."]
 
