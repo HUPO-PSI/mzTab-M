@@ -27,6 +27,7 @@ The xref:developers:specification.adoc#format-specification[format specification
 `MTD` for metadata, `SMH` and `SML` for the header and rows of the small molecule (summary) table, `SFH` and `SMF` for the small molecule feature table, `SEH` and `SME` for the small molecule evidence table, and `COM` for comments.
 * Column labels and field names are case-sensitive: `SML_ID` is not `sml_id`.
 * Numbers use a dot as decimal separator and no thousands separator.
+* The `mzTab-version` line is the first `MTD` line of the file.
 * `COM` lines and empty lines may appear anywhere; most readers ignore them.
 The all-features file opens with four `COM` lines that describe the file, and puts one or two `COM` lines before each table to say what the table shows.
 
@@ -50,7 +51,7 @@ include::partial$guide/all-features-basics.adoc[]
 xref:developers:schema.adoc#mztab-version[`mzTab-version`]::
 The version of the format, here `2.1.0-M`.
 The `-M` suffix marks the metabolomics variant of mzTab.
-This field is required.
+This field is required, and its line must be the first `MTD` line of the file: only comment lines may come before it, and it should be as close as possible to the start of the file.
 
 xref:developers:schema.adoc#mztab-id[`mzTab-ID`]::
 An identifier for the file, such as a repository accession or a laboratory identifier.

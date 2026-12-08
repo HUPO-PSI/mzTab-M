@@ -160,6 +160,8 @@ NOTE: ⚠️ Changed fields: Description, Type, Example
 a| *The version of the mzTab file. The suffix MUST be "-M" for mzTab for metabolomics (mzTab-M).*
 a| *Version number of the mzTab format used. +
  +
+The mzTab-version line MUST be the first metadata (MTD) line of the file: only comment (COM) lines may precede it, and it SHOULD appear as close as possible to the start of the file. +
+ +
 Format: `major.minor.patch-variant` +
 Must end with "-M" suffix for metabolomics variant. +
  +

@@ -87,6 +87,21 @@ xref:developers:specification.adoc#format-specification[Specification: format sp
 The xref:developers:specification.adoc#format-specification[specification] says: "All column labels and field names are case-sensitive."
 `SML_ID` is a column label; `sml_id` is not.
 
+[[G-FILE-10]]
+G-FILE-10:: Make the `mzTab-version` line the first `MTD` line of the file; only `COM` lines may come before it.
+xref:developers:specification.adoc#format-specification[Specification: format specification]
++
+Tools can then recognise an mzTab-M file and its version from the start of the file, and a validator reports a file in which another `MTD` line or a table line comes before the version line as invalid.
+Put the version line as close as possible to the start of the file: file-type detection tools often read only a small first chunk of the file, so keep any `COM` lines before it to a minimum.
+
+.Incorrect: another metadata line before the version line (breaks <<G-FILE-10,G-FILE-10>>)
+[source,tsv]
+----
+COM	Exported by my tool
+MTD	mzTab-ID	MTBL1234
+MTD	mzTab-version	2.1.0-M
+----
+
 [[metadata-rules]]
 == Metadata (MTD)
 
