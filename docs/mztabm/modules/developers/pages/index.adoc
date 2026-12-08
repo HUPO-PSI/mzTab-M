@@ -2,6 +2,17 @@
 
 This section provides the technical resources needed to implement mzTab-M support in software — the specification, schema, reference implementations, and contribution guidelines.
 
+include::ROOT:partial$quick-access.adoc[]
+
+== Supporting mzTab-M in your tool
+
+If you are adding mzTab-M export to a tool, the xref:users:guide/index.adoc[Hitchhiker's Guide to mzTab-M 2.1] explains how a dataset becomes a file.
+Start with these pages:
+
+* xref:users:guide/profiles.adoc[] — which profile does my tool produce, and which metadata fields does that make required?
+* xref:users:guide/checklist.adoc[] — which rules does a file I write have to follow, each with a stable ID and a link to the specification?
+* xref:users:guide/anatomy.adoc[] — what does each part of a complete file mean, and how do the tables refer to each other?
+
 == Resources
 
 * xref:specification.adoc[] — the normative specification document defining every field, controlled vocabulary requirement, and file structure rule.

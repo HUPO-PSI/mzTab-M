@@ -4,4 +4,5 @@
 * xref:schema.adoc[Schema Reference]
 * xref:changes.adoc[v2.0 → v2.1 Changes]
 * xref:implementations.adoc[Implementations]
+* xref:users:guide/index.adoc[Authoring guide]
 * xref:contributing.adoc[Contributing]

@@ -1,0 +1,3 @@
+# Folders written by docs/tools/generate_guide_assets.py: always LF, so that --check compares equal bytes.
+docs/mztabm/modules/users/images/guide/** text eol=lf
+docs/mztabm/modules/users/partials/guide/** text eol=lf

@@ -41,7 +41,7 @@ All items below are confirmed resolved in the current state of both schemas.
 | 23 | JSON Schema | `SmallMoleculeFeature.charge` made optional | `validation_policy.required` changed from `true` to `false` |
 | 24 | JSON Schema | `Metadata.small_molecule-identification_reliability` made optional | `validation_policy.required` changed from `true` to `null` |
 | 25 | JSON Schema | `Parameter.name` made non-nullable and required | Removed null from `anyOf`; `validation_policy.required` changed from `null` to `true` — now consistent with OpenAPI |
-| 26 | JSON Schema | `Parameter.value` made non-nullable and required | Removed null from `anyOf`; `validation_policy.required` changed from `null` to `true` — now consistent with OpenAPI |
+| 26 | JSON Schema | `Parameter.value` made non-nullable and required | Removed null from `anyOf`; `validation_policy.required` changed from `null` to `true` — now consistent with OpenAPI. **Reverted (#168):** `null` is allowed again, because jmzTab-m and the JSON examples write `"value": null` for CV parameters without a value (e.g. `[MS, MS:1000130, positive scan, ]`). |
 | 27 | JSON Schema | `OptColumnMapping.param` made optional | `validation_policy.required` changed from `true` to `false` — now consistent with OpenAPI (`param` is not in OpenAPI `required` list) |
 | 28 | JSON Schema | Table-section column names lowercased | `SME_ID`→`sme_id`, `SMF_ID`→`smf_id`, `SME_ID_REFS`→`sme_id_refs`, `SME_ID_REF_ambiguity_code`→`sme_id_ref_ambiguity_code`, `SML_ID`→`sml_id`, `SMF_ID_REFS`→`smf_id_refs` — now consistent with OpenAPI |
 
@@ -140,8 +140,8 @@ These are API infrastructure types, not part of the mzTab-M data model.
 
 2. **Column name casing** in table sections (`sml_id`, `smf_id`, `sme_id`, etc.) is now consistent between both schemas, using lowercase API-friendly names.
 
-3. **`Parameter.name` and `Parameter.value`** are now non-nullable and required in both schemas, providing a consistent contract for CV and user parameter serialisation.
+3. **`Parameter.name`** is non-nullable and required in both schemas. **`Parameter.value`** was made non-nullable as well (change 26), but allows `null` again since #168: a CV parameter without a value is serialised with `"value": null` by jmzTab-m and in the JSON examples.
 
 4. **`Metadata.small_molecule_feature-quantification_unit`** is marked optional in both schemas. Its presence is conditionally expected when an SMF table exists, which cannot be expressed as a JSON Schema or OpenAPI constraint.
 
-5. **`SmallMoleculeFeature.adduct_ion`** carries the adduct ion regex pattern in OpenAPI (`^\[\d*M([+-][\w\d]+)*\]\d*[+-]$`) but not in the JSON Schema. This minor inconsistency remains and should be addressed in a future JSON Schema update.
+5. **`SmallMoleculeFeature.adduct_ion`** carries the adduct ion regex pattern in OpenAPI (`^\[\d*M([+-][\w\d]+)*\]\d*[+-]$`). The JSON Schema uses the same anchored pattern for SML `adduct_ions` items and, since #168, for SMF and SME `adduct_ion`.

@@ -4,8 +4,8 @@ mzTab-M files can be validated at multiple levels, from basic structural complia
 
 == Validation Approach
 
-Validation in mzTab-M is structured around xref:profiles.adoc[validation profiles] that reflect the level of identification and quantification evidence present in a file.
-A file is validated against the profile that matches its `mzTab-mode` and `mzTab-type` declarations.
+Which structural rules apply to a file depends on its profile: the tables it contains, declared in the `mzTab-profile` metadata field (see xref:users:guide/profiles.adoc[]).
+On top of these, xref:profiles.adoc[validation profiles] define the rule sets a validator applies, such as the allowed controlled vocabulary terms or stricter checks for a repository submission.
 
 == Validation Levels
 
