@@ -144,4 +144,4 @@ These are API infrastructure types, not part of the mzTab-M data model.
 
 4. **`Metadata.small_molecule_feature-quantification_unit`** is marked optional in both schemas. Its presence is conditionally expected when an SMF table exists, which cannot be expressed as a JSON Schema or OpenAPI constraint.
 
-5. **`SmallMoleculeFeature.adduct_ion`** carries the adduct ion regex pattern in OpenAPI (`^\[\d*M([+-][\w\d]+)*\]\d*[+-]$`) but not in the JSON Schema. This minor inconsistency remains and should be addressed in a future JSON Schema update.
+5. **`SmallMoleculeFeature.adduct_ion`** carries the adduct ion regex pattern in OpenAPI (`^\[\d*M([+-][\w\d]+)*\]\d*[+-]$`). The JSON Schema uses the same anchored pattern for SML `adduct_ions` items and, since #168, for SMF and SME `adduct_ion`.
