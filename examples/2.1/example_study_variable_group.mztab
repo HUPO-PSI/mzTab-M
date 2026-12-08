@@ -10,6 +10,7 @@ COM	  assay[1] Female,0day  assay[2] Female,1day  assay[3] Female,2day
 COM	  assay[4] Male,0day    assay[5] Male,1day    assay[6] Male,2day
 
 MTD	mzTab-version	2.1.0-M
+MTD	mzTab-profile	M+S
 MTD	mzTab-ID	EXAMPLE_SV_GROUP_001
 MTD	title	Multi-factorial design with sex and timepoint factors
 MTD	description	Example dataset demonstrating study_variable_group for multi-factorial designs
