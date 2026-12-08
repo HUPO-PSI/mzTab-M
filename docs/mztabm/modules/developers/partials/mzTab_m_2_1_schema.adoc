@@ -41,6 +41,8 @@ The metadata section provides additional information about the dataset(s) report
 |*Description* a|
 Version number of the mzTab format used.
 
+The mzTab-version line MUST be the first metadata (MTD) line of the file: only comment (COM) lines may precede it, and it SHOULD appear as close as possible to the start of the file.
+
 Format: `major.minor.patch-variant`
 Must end with "-M" suffix for metabolomics variant.
 

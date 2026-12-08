@@ -14,6 +14,7 @@ The metadata section opens the file and is present in every file.
 It describes the experimental design (samples, assays, MS runs and study variables), the software and databases used, and the controlled vocabularies that the file refers to.
 
 The first metadata lines identify the file: `mzTab-version` and `mzTab-ID` are required, and `mzTab-profile` declares which tables follow.
+The `mzTab-version` line must be the first `MTD` line of the file: only `COM` lines may precede it, and it should appear as close as possible to the start of the file.
 See xref:guide/anatomy.adoc#mandatory-metadata[Mandatory metadata] for these and the other required fields.
 
 == Which Tables Follow: the Profile

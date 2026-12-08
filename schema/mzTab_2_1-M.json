@@ -1200,7 +1200,7 @@
             }
           ],
           "default": "2.1.0-M",
-          "description": "Version number of the mzTab format used.\n\nFormat: `major.minor.patch-variant`\nMust end with \"-M\" suffix for metabolomics variant.\n\nUsed to ensure compatibility and processing correctness.",
+          "description": "Version number of the mzTab format used.\n\nThe mzTab-version line MUST be the first metadata (MTD) line of the file: only comment (COM) lines may precede it, and it SHOULD appear as close as possible to the start of the file.\n\nFormat: `major.minor.patch-variant`\nMust end with \"-M\" suffix for metabolomics variant.\n\nUsed to ensure compatibility and processing correctness.",
           "examples": [
             "2.0.0-M",
             "2.1.0-M"
