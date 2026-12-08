@@ -243,7 +243,7 @@
             "value_constraint": null
           },
           "examples": [
-            "MTD\tassay[1]-parameter[1]\t[MS, MS:1000031, instrument model, [MS, MS:1000449, LTQ Orbitrap,]]"
+            "MTD\tassay[1]-parameters\t[MS, MS:1000031, instrument model, [MS, MS:1000449, LTQ Orbitrap,]]"
           ]
         }
       },
@@ -2317,7 +2317,7 @@
             }
           ],
           "default": null,
-          "description": "Sample reference.",
+          "description": "Instrument reference.",
           "ignore": false,
           "list_concatenation_str": null,
           "mztab_example": null,
@@ -2553,7 +2553,7 @@
             }
           ],
           "default": null,
-          "description": "Additional parameters of the assay, separated by bars.",
+          "description": "Additional parameters of the MS run, separated by bars.",
           "ignore": false,
           "list_concatenation_str": "|",
           "mztab_example": null,
@@ -2570,7 +2570,7 @@
             "value_constraint": null
           },
           "examples": [
-            "MTD\tms_run[1]-parameter[1]\t[MS, MS:1000031, instrument model, [MS, MS:1000449, LTQ Orbitrap,]]"
+            "MTD\tms_run[1]-parameters\t[MS, MS:1000031, instrument model, [MS, MS:1000449, LTQ Orbitrap,]]"
           ]
         }
       },
@@ -5682,7 +5682,7 @@
             "value_constraint": "non-negative-integer"
           },
           "examples": [
-            "MTD\tstudy_variable[1]-ms_run_ref\tms_run[1]| ms_run[2]"
+            "MTD\tstudy_variable[1]-ms_run_refs\tms_run[1]| ms_run[2]"
           ]
         },
         "average_function": {

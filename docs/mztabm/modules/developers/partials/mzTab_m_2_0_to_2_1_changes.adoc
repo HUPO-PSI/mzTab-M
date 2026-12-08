@@ -47,7 +47,7 @@ If specified, the format suffix should align with the ms_run[n]-format parameter
 | —
 
 | `ms_run[n]-parameters`
-a| Additional parameters of the assay, separated by bars.
+a| Additional parameters of the MS run, separated by bars.
 | Parameter List
 | False
 | —
@@ -1032,7 +1032,7 @@ NOTE: ⚠️ Changed fields: Description, Example
 
 | Description
 a| *If different instruments are used in different runs, this attribute can be used to link a specific instrument to a specific run.*
-a| *Sample reference.*
+a| *Instrument reference.*
 
 | Type
 a| Integer
@@ -2244,7 +2244,7 @@ MTD	ms_run[1]-usi_identifier	mzspec:PXD000561:Adult_Frontalcortex_bRP_Elite_85_f
 
 | Description
 a| _(not present)_
-a| Additional parameters of the assay, separated by bars.
+a| Additional parameters of the MS run, separated by bars.
 
 | Type
 a| _(not present)_
@@ -2257,7 +2257,7 @@ a| Parameter List
 | Example
 a| _(not present)_
 a| ....
-MTD	ms_run[1]-parameter[1]	[MS, MS:1000031, instrument model, [MS, MS:1000449, LTQ Orbitrap,]]
+MTD	ms_run[1]-parameters	[MS, MS:1000031, instrument model, [MS, MS:1000449, LTQ Orbitrap,]]
 ....
 
 |===
@@ -2309,7 +2309,7 @@ a| Parameter List
 | Example
 a| _(not present)_
 a| ....
-MTD	assay[1]-parameter[1]	[MS, MS:1000031, instrument model, [MS, MS:1000449, LTQ Orbitrap,]]
+MTD	assay[1]-parameters	[MS, MS:1000031, instrument model, [MS, MS:1000449, LTQ Orbitrap,]]
 ....
 
 |===
@@ -2335,7 +2335,7 @@ a| Integer List
 | Example
 a| _(not present)_
 a| ....
-MTD	study_variable[1]-ms_run_ref	ms_run[1]\| ms_run[2]
+MTD	study_variable[1]-ms_run_refs	ms_run[1]\| ms_run[2]
 ....
 
 |===
