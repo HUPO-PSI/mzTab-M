@@ -124,7 +124,7 @@ xref:developers:specification.adoc#profiles[Specification: profiles]
 Choose the profile with the xref:guide/profiles.adoc#decision-table[decision table].
 The field is optional (files written before profiles existed do not have it), but the xref:developers:specification.adoc#profiles[specification] asks new files to set it: "New files SHOULD set `mzTab-profile` explicitly."
 Whichever profile is declared, the tables follow it: the xref:developers:specification.adoc#profiles[specification] says that "Sections that are NOT required by the declared profile MUST be omitted entirely", and the xref:developers:schema.adoc#table-profiles[schema reference] lists the tables each profile requires.
-A file can declare `M+S+F`, but it is discouraged: it is meant only for an intermediate file or for a deliberate record of feature finding and alignment without identification evidence (see xref:guide/profiles.adoc#msf[When M+S+F fits] and https://github.com/HUPO-PSI/mzTab-M/issues/177[#177]).
+A file can declare `M+S+F`, but it is discouraged: it is meant only for an intermediate file or for a deliberate record of feature finding and alignment without identification evidence (see xref:guide/profiles.adoc#msf[When M+S+F fits]).
 
 .Correct (<<G-MTD-01,G-MTD-01>> to <<G-MTD-03,G-MTD-03>>)
 include::partial$guide/all-features-basics.adoc[]
