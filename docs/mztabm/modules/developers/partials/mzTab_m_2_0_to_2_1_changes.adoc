@@ -47,7 +47,7 @@ If specified, the format suffix should align with the ms_run[n]-format parameter
 | —
 
 | `ms_run[n]-parameters`
-a| Additional parameters of the MS run, separated by bars.
+a| Additional parameters of the MS run, separated by bars. A parameter's value MAY itself be a parameter, given with all four fields, e.g. `[MS, MS:1000031, instrument model, [MS, MS:1001911, Q Exactive, ]]`; nesting is one level deep.
 | Parameter List
 | False
 | —
@@ -59,7 +59,7 @@ a| The protocol(s) referenced by this assay.
 | —
 
 | `assay[n]-parameters`
-a| Additional parameters of the assay, separated by bars.
+a| Additional parameters of the assay, separated by bars. A parameter's value MAY itself be a parameter, given with all four fields, e.g. `[MS, MS:1000031, instrument model, [MS, MS:1001911, Q Exactive, ]]`; nesting is one level deep.
 | Parameter List
 | False
 | —
@@ -125,7 +125,7 @@ a| Description of the protocol.
 | —
 
 | `protocol[n]-parameters`
-a| The protocol parameters.
+a| The protocol parameters, separated by bars. A parameter's value MAY itself be a parameter, given with all four fields, e.g. `[MS, MS:1000031, instrument model, [MS, MS:1001911, Q Exactive, ]]`; nesting is one level deep.
 | Parameter List
 | False
 | —
@@ -2246,7 +2246,7 @@ MTD	ms_run[1]-usi_identifier	mzspec:PXD000561:Adult_Frontalcortex_bRP_Elite_85_f
 
 | Description
 a| _(not present)_
-a| Additional parameters of the MS run, separated by bars.
+a| Additional parameters of the MS run, separated by bars. A parameter's value MAY itself be a parameter, given with all four fields, e.g. `[MS, MS:1000031, instrument model, [MS, MS:1001911, Q Exactive, ]]`; nesting is one level deep.
 
 | Type
 a| _(not present)_
@@ -2298,7 +2298,7 @@ MTD	assay[1]-protocol_refs	protocol[1]\| protocol[2]
 
 | Description
 a| _(not present)_
-a| Additional parameters of the assay, separated by bars.
+a| Additional parameters of the assay, separated by bars. A parameter's value MAY itself be a parameter, given with all four fields, e.g. `[MS, MS:1000031, instrument model, [MS, MS:1001911, Q Exactive, ]]`; nesting is one level deep.
 
 | Type
 a| _(not present)_
@@ -2627,7 +2627,7 @@ MTD	protocol[1]-description	Proteins were precipitated with cold methanol and th
 
 | Description
 a| _(not present)_
-a| The protocol parameters.
+a| The protocol parameters, separated by bars. A parameter's value MAY itself be a parameter, given with all four fields, e.g. `[MS, MS:1000031, instrument model, [MS, MS:1001911, Q Exactive, ]]`; nesting is one level deep.
 
 | Type
 a| _(not present)_
@@ -2640,7 +2640,7 @@ a| Parameter List
 | Example
 a| _(not present)_
 a| ....
-MTD	protocol[1]-parameters	[, , solvent composition, methanol:water 8:2]
+MTD	protocol[1]-parameters	[, , solvent composition, methanol:water 8:2]\|[, , extraction solvent, [CHEBI, CHEBI:17790, methanol, ]]
 ....
 
 |===
