@@ -998,7 +998,7 @@
       },
       "title": "ExtendedParameter",
       "type": "object",
-      "description": "An extended parameter that allows the value field to hold either a plain string or a nested Parameter object. Used where a CV-parameterized value is itself a CV term (e.g. instrument acquisition parameters). Extended parameters are allowed only in the parameters of protocols, MS runs and assays.\nParameters are always reported as [CV label, accession, name, value]. Any field that is not available MUST be left empty. A nested parameter MUST be given with all four fields, and its value MUST NOT be a parameter: parameters are nested one level deep only. In mzTab, a field that contains a comma, a square bracket or a bar (|) MUST be enclosed in double quotes.",
+      "description": "An extended parameter that allows the value field to hold either a plain string or a nested Parameter object. Used where a CV-parameterized value is itself a CV term (e.g. instrument acquisition parameters). Extended parameters are allowed only in the parameters of protocols, MS runs and assays.\nParameters are always reported as [CV label, accession, name, value]. Any field that is not available MUST be left empty. A nested parameter MUST be given with all four fields, and its value MUST NOT be a parameter: parameters are nested one level deep only. In the mzTab representation of an extended parameter, a field that contains a comma, a square bracket or a bar (|) MUST be enclosed in double quotes.",
       "examples": [
         "[MS, MS:1000031, instrument model, [MS, MS:1000449, LTQ Orbitrap,]]\n[,,A user parameter, The value]"
       ]
@@ -3430,7 +3430,7 @@
       "type": "object",
       "description": "A list of parameters describing a sample processing, preparation or handling step similar to a biological or analytical methods report. The order of the sample_processing items should reflect the order these processing steps were performed in. If multiple parameters are given for a step these MUST be separated by a “|”. If derivatization was performed, it MUST be reported here as a general step, e.g. 'silylation' and the actual derivatization agens MUST be specified in the Section 6.2.54 part.",
       "examples": [
-        "MTD\tsample_processing[1]\t[MSIO, MSIO:0000107, metabolism quenching using precooled 60 percent methanol ammonium bicarbonate buffer,]\nMTD\tsample_processing[2]\t[MSIO, MSIO:0000146, centrifugation,]\nMTD\tsample_processing[3]\t[MSIO, MSIO:0000141, metabolite extraction,]\nMTD\tsample_processing[4]\t[MSIO, MSIO:0000141, silylation,]"
+        "MTD\tsample_processing[1]\t[MSIO, MSIO:0000107, metabolism quenching using precooled 60 percent methanol ammonium bicarbonate buffer,]\nMTD\tsample_processing[2]\t[MSIO, MSIO:0000146, centrifugation,]\nMTD\tsample_processing[3]\t[MSIO, MSIO:0000141, metabolite extraction,]\nMTD\tsample_processing[4]\t[MSIO, MSIO:0000117, silylation,]"
       ]
     },
     "SmallMoleculeEvidence": {

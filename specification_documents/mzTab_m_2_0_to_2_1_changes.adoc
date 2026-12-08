@@ -343,7 +343,7 @@ a| ....
 MTD	sample_processing[1]	[MSIO, MSIO:0000107, metabolism quenching using precooled 60 percent methanol ammonium bicarbonate buffer,]
 MTD	sample_processing[2]	[MSIO, MSIO:0000146, centrifugation,]
 MTD	sample_processing[3]	[MSIO, MSIO:0000141, metabolite extraction,]
-MTD	sample_processing[4]	[MSIO, MSIO:0000141, silylation,]
+MTD	sample_processing[4]	[MSIO, MSIO:0000117, silylation,]
 ....
 
 |===

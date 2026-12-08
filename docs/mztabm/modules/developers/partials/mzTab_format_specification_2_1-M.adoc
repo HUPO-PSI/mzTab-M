@@ -358,20 +358,20 @@ The mzTab-M 2.0.0 release is intended to be used for capturing profiling studies
 [[protocol_specific_reporting]]
 === Protocol specific reporting
 
-In the previous mzTab-M release, only the `sample_processing` element permitted the reporting of sample-specific processing. However, this was insufficient for reporting more structured, protocol-related information, e.g. details about sample collection and chromatography/separation (e.g. column types, solvents and gradient details), as well as data transformation and identification that occur after mass spectrometry acquisition. This approach provides a flexible representation that is compatible with the necessary protocol elements in ISA-Tab, facilitating submission to MetaboLights.
+In the previous mzTab-M release, only the `sample_processing` element permitted the reporting of sample-specific processing. However, this was insufficient for reporting more structured, protocol-related information, e.g. details about sample collection and chromatography/separation (e.g. column types, solvents and gradient details), as well as data transformation and identification that occur after mass spectrometry acquisition. The protocol model introduced in mzTab-M 2.1 provides a flexible representation that is compatible with the necessary protocol elements in ISA-Tab, facilitating submission to MetaboLights.
 
 Each `protocol` is represented as a metadata object consisting of a required `name` and `type`, and optional `description` and `parameters` fields. The protocol `type` MUST be represented as a controlled vocabulary parameter whenever an appropriate ontology term exists. If no suitable ontology term is available, the CV term name MAY be provided without an accession. The `parameters` field allows protocol-specific attributes to be reported as a `|`-separated list of CV parameters or user parameters. Protocol parameter values MAY be represented either as plain values or as nested CV parameters (see <<parameter-values,parameter values>>). This generic representation avoids defining protocol-specific metadata fields for individual protocol categories (e.g. sample collection, extraction, chromatography, or mass spectrometry), allowing new protocol types to be introduced without requiring changes to the mzTab-M format.
 
 - type [required]: Protocol type represented as a CV term, e.g. `[EFO, EFO:0005518, sample collection protocol, ]` or `[CHMO, CHMO:0000470, mass spectrometry, ]`. The CV term name (e.g. `mass spectrometry`) is required. If the CV term for the protocol does not exist, the CV Term name field MUST be defined, e.g. `[, , data transformation, ]`.
 - name [required]: Protocol name. Multiple instances of protocols can be defined for the same protocol type, therefore names can differ between protocol instances of the same type. For instance, two protocols can exist with the names `Collection 1` and  `Collection 2` for the term `[EFO, EFO:0005518, sample collection protocol, ]`.
 - description [optional]: Free text description.
-- parameters [optional]: Protocol level parameters that will list optional CV terms with values, separated by `|`. The value MAY also be a CV term, which MUST be given with all four fields of a parameter. E.g. `[,,Post Extraction, 400 µL water] | [OBI, OBI:0000485, chromatography instrument, [MS, MS:1001763, ACQUITY UPLC H-Class Bio, ]]`.
+- parameters [optional]: Protocol-level CV or user parameters, separated by `|`. The value of a parameter MAY itself be a parameter, given with all four fields (see <<parameter-values,parameter values>>), e.g. `[,,Post Extraction, 400 µL water] | [OBI, OBI:0000485, chromatography instrument, [MS, MS:1001763, ACQUITY UPLC H-Class Bio, ]]`.
 
-Protocols are referenced from assays using an `assay[n]-protocol_refs` metadata field. Multiple assays MAY reference the same protocol definitions, and one assay MAY reference multiple protocol definitions, e.g. `MTD assay[1]-protocol_refs protocol[1] | protocol[2] | protocol[3] | protocol[4] | protocol[5] | protocol[6]`. Each referenced protocol MUST be defined in the metadata section, either before or after the assays that reference it.
+Protocols are referenced from assays using an `assay[n]-protocol_refs` metadata field. Multiple assays MAY reference the same protocol definitions, and one assay MAY reference multiple protocol definitions, e.g. `MTD assay[1]-protocol_refs protocol[1] | protocol[2]`. A protocol MUST NOT be listed more than once in the same `assay[n]-protocol_refs` field. Each referenced protocol MUST be defined in the metadata section. As for all references between metadata elements, the definition MAY appear before or after the line that references it.
 
-In some cases, ms_run or assay level parameters are needed to add additional metadata or override protocol level parameters, which is why the `parameters` subfield is added to `ms_run` and `assay`. Its format and structure are equal to those of `protocol[n]-parameters`, e.g. `MTD ms_run[1]-parameters [, , Scan m/z range, 100-2000]` or `MTD assay[1]-parameters [, , injection volume, 5 uL]`.
+In some cases, `ms_run` or `assay` level parameters are needed to add additional metadata or override protocol level parameters, which is why the `parameters` subfield is added to `ms_run` and `assay`. Its format and structure are equal to those of `protocol[n]-parameters`, e.g. `MTD ms_run[1]-parameters [, , Scan m/z range, 100-2000]` or `MTD assay[1]-parameters [, , injection volume, 5 uL]`.
 
-The existing `sample_processing` metadata field is superseded by the protocol model. It remains valid in mzTab-M 2.1 for backwards compatibility, but new files SHOULD use protocols instead. Sample preparation steps that were previously reported as an ordered list in `sample_processing` can instead be represented as parameters of a protocol with an appropriate protocol type (e.g. sample collection protocol or extraction protocol).
+The protocol model can express everything that the `sample_processing` metadata field expresses. `sample_processing` remains valid in mzTab-M 2.1 and is not deprecated; for new files, protocols are RECOMMENDED where structured, protocol-level metadata is needed, e.g. for submission to MetaboLights. Sample preparation steps that were previously reported as an ordered list in `sample_processing` can instead be represented as parameters of a protocol with an appropriate protocol type (e.g. sample collection protocol or extraction protocol). The order of the parameters SHOULD reflect the order in which the steps were performed.
 
 Previous `sample_processing` representation:
 
@@ -515,19 +515,19 @@ Parameters are always reported as `[CV label, accession, name, value]`. Any fiel
 [,,A user parameter, The value]
 ....
 
-Should the name of the param contain commas, quotes MUST be added to avoid problems with the parsing: `[label, accession, "first part of the param name, second part of the name", value]`.
+Should the name or value of the param contain commas, quotes MUST be added to avoid problems with the parsing: `[label, accession, "first part of the param name, second part of the name", value]`.
 ....
 [MOD, MOD:00648, "N,O-diacetylated L-serine",]
 ....
 
 [[parameter-values]]
-In mzTab-M 2.1, the value of a parameter MAY itself be a parameter in the `parameters` fields of `protocol[n]`, `ms_run[n]` and `assay[n]`. This is used where the value of a CV term is itself a CV term, e.g. an instrument model or an ionization type. Such a parameter is called an _extended parameter_ (`ExtendedParameter` in the schema). The nested parameter MUST be given with all four fields, as any other parameter, and its value MUST NOT be a parameter: parameters are nested one level deep only. In all other fields, the value of a parameter MUST NOT be a parameter.
+In mzTab-M 2.1, the value of a parameter MAY itself be a parameter in the `parameters` fields of `protocol[n]`, `ms_run[n]` and `assay[n]`. This is used where the value of a CV term is itself a CV term, e.g. an instrument model or an ionization type. Such a parameter is called an _extended parameter_ (`ExtendedParameter` in the schema). The nested parameter MUST be given with all four fields, as any other parameter, and its value MUST NOT be a parameter: parameters are nested one level deep only. In all other fields, the value of a parameter is a plain value and MUST NOT be a parameter.
 ....
 [MS, MS:1000031, instrument model, [MS, MS:1001911, Q Exactive, ]]
 [, , extraction solvent, [CHEBI, CHEBI:17790, methanol, ]]
 ....
 
-The `parameters` fields hold a `|`-separated list of extended parameters. In these fields, a field of a parameter that contains a comma, a square bracket (`[`, `]`) or a bar (`|`) MUST be enclosed in double quotes, so that the parameters and their fields can be told apart:
+The `parameters` fields hold a `|`-separated list of extended parameters; spaces around the separating `|` are allowed. In these fields, any field of a parameter, including the fields of a nested parameter, that contains a comma, a square bracket (`[`, `]`) or a bar (`|`) MUST be enclosed in double quotes, so that the parameters and their fields can be told apart. An unquoted value that starts with `[` is read as a nested parameter. A field MUST NOT contain a double quote character other than the enclosing pair; there is no escape mechanism.
 ....
 MTD protocol[1]-parameters [OBI, OBI:0000038, chromatography column, "HSS T3 C18 (1.8 μm, 1.0 × 100 mm; Waters)"] | [, , extraction temperature, -20 C]
 ....
