@@ -3834,6 +3834,9 @@
               "type": "number"
             },
             {
+              "const": "NaN"
+            },
+            {
               "type": "null"
             }
           ],
@@ -3894,6 +3897,9 @@
           "anyOf": [
             {
               "type": "number"
+            },
+            {
+              "const": "NaN"
             },
             {
               "type": "null"
@@ -4024,6 +4030,9 @@
                 "anyOf": [
                   {
                     "type": "number"
+                  },
+                  {
+                    "const": "NaN"
                   },
                   {
                     "type": "null"
@@ -4389,6 +4398,9 @@
               "type": "number"
             },
             {
+              "const": "NaN"
+            },
+            {
               "type": "null"
             }
           ],
@@ -4451,6 +4463,9 @@
               "type": "number"
             },
             {
+              "const": "NaN"
+            },
+            {
               "type": "null"
             }
           ],
@@ -4482,6 +4497,9 @@
               "type": "number"
             },
             {
+              "const": "NaN"
+            },
+            {
               "type": "null"
             }
           ],
@@ -4511,6 +4529,9 @@
           "anyOf": [
             {
               "type": "number"
+            },
+            {
+              "const": "NaN"
             },
             {
               "type": "null"
@@ -4545,6 +4566,9 @@
                 "anyOf": [
                   {
                     "type": "number"
+                  },
+                  {
+                    "const": "NaN"
                   },
                   {
                     "type": "null"
@@ -5017,6 +5041,9 @@
                     "type": "number"
                   },
                   {
+                    "const": "NaN"
+                  },
+                  {
                     "type": "null"
                   }
                 ]
@@ -5159,6 +5186,9 @@
               "type": "number"
             },
             {
+              "const": "NaN"
+            },
+            {
               "type": "null"
             }
           ],
@@ -5191,6 +5221,9 @@
                 "anyOf": [
                   {
                     "type": "number"
+                  },
+                  {
+                    "const": "NaN"
                   },
                   {
                     "type": "null"
@@ -5236,6 +5269,9 @@
                     "type": "number"
                   },
                   {
+                    "const": "NaN"
+                  },
+                  {
                     "type": "null"
                   }
                 ]
@@ -5277,6 +5313,9 @@
                 "anyOf": [
                   {
                     "type": "number"
+                  },
+                  {
+                    "const": "NaN"
                   },
                   {
                     "type": "null"

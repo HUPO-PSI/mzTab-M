@@ -283,6 +283,8 @@ For numerical values, they MUST be encoded following the specifications of https
 
 Scientific notation and infinity is explicitly not supported.
 
+In the JSON representation (schema/mzTab_2_1-M.json), "null" is written as JSON `null` and "NaN" as the string `"NaN"`, because JSON numbers cannot represent NaN. All numeric fields and the items of numeric lists accept `"NaN"`.
+
 
 [[support-for-positive-and-negative-modes]]
 === Support for positive and negative modes
