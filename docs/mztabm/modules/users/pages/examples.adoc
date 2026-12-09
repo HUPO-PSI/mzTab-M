@@ -41,8 +41,8 @@ The xref:guide/profiles.adoc#examples[profiles page of the Hitchhiker's Guide] s
 |Features only, exported by xcms with the MsIO package.
 
 |`M+S+F`
-|No example yet
-|Discouraged; see xref:guide/profiles.adoc#msf[When M+S+F fits].
+|https://github.com/HUPO-PSI/mzTab-M/blob/main/examples/2.1/pending-validator/manual_null_null_MSF-feature-alignment_v2.1.mztab[`2.1/pending-validator/manual_null_null_MSF-feature-alignment_v2.1.mztab`]
+|Summary and features without identification evidence; discouraged, see xref:guide/profiles.adoc#msf[When M+S+F fits].
 
 |`M+F+E`
 |https://github.com/HUPO-PSI/mzTab-M/blob/main/examples/2.1/manual_null_null_lipidomics_v2.1.mztab[`2.1/manual_null_null_lipidomics_v2.1.mztab`]

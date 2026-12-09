@@ -8,7 +8,6 @@ A file declares its profile in the xref:developers:schema.adoc#mztab-profile[`mz
 
 This page helps you, as the developer of an exporter, pick the profile that matches what your tool produces.
 The rules come from the xref:developers:specification.adoc#profiles[Profiles] section of the specification; the tables each profile contains are listed in the xref:developers:schema.adoc#table-profiles[profile table of the schema reference].
-That table does not list `M+S+F` yet (see <<msf>>).
 
 [[decision-table]]
 == Decision table
@@ -53,8 +52,6 @@ How the last column follows from the specification's table:
 * `id_confidence_measure[n]` is required when the `SME` section is present.
 * `database[n]` is required when identification has been performed: when an `SME` section is present, or when `SML` rows carry identifiers.
 
-The specification's table names the profiles for each field but does not list `M+S+F`; the `M+S+F` row above applies the same rules to the two tables that profile contains.
-
 A field that the profile does not require may still be given.
 If it describes a table the file does not contain, the xref:developers:specification.adoc#profile-metadata-requirements[specification] says that "a validator SHOULD accept the file but emit an informational message noting the profile/content mismatch".
 Three of the examples below do this: the `M`, `M+S` and `M+F` examples.
@@ -96,23 +93,19 @@ If your tool has identifications but no features, write one feature row for each
 `M+S+F` has a summary and features but no evidence.
 Like `M+S`, it records no identification evidence.
 The xref:developers:specification.adoc#profiles-not-supported[specification] calls it "permitted but discouraged".
-A file may declare it, but it is meant for two cases only:
+A file may declare it, but the specification names two intended uses only:
 
-* an intermediate file, for example the output of one step of a pipeline before the evidence table is added, and
+* an intermediate file, for example the output of one step of a pipeline before the evidence table (`SME`) is added, and
 * a deliberate record of feature finding and alignment, with a summary, that does not record evidence for identification.
 
-For anything else, choose `M+S` if your tool reports a summary only, `M+F` if it reports features without identification and without a summary, or `M+S+F+E` if it has features and identifications.
+For anything else, the specification says that final output with identifications SHOULD use `M+S+F+E` and summary-only output SHOULD use `M+S`; a tool that reports features without identification and without a summary uses `M+F`.
 
-The specification does not reflect this decision of the working group yet.
-Its xref:developers:specification.adoc#profiles[Profiles] section says "Five profiles are defined", the xref:developers:schema.adoc#table-profiles[profile table of the schema reference] begins "Five profiles are defined:" and omits `M+S+F`, and the schema's list of values for `mzTab-profile` does not include it.
-The same paragraph of the specification that calls `M+S+F` "permitted but discouraged" goes on to say that it is kept only for backwards compatibility and is not recommended for new files, which leaves no room for the deliberate record described above.
-Aligning all of these with the working group's decision is tracked in https://github.com/HUPO-PSI/mzTab-M/issues/177[#177].
-No example file uses `M+S+F` yet.
+The <<example-m-s-f,M+S+F example>> below shows the second case.
 
 [[examples]]
 == One example per profile
 
-Each profile except `M+S+F` has an example file in the https://github.com/HUPO-PSI/mzTab-M/tree/main/examples/2.1[`examples/2.1/` folder] of the repository.
+Each profile has an example file in the https://github.com/HUPO-PSI/mzTab-M/tree/main/examples/2.1[`examples/2.1/` folder] of the repository.
 The diagrams show the blocks of each file in order, with the number of lines in each block and the declared profile.
 
 [[example-m]]
@@ -152,7 +145,12 @@ Tool exports in `examples/` are changed only together with the tool's authors.
 [[example-m-s-f]]
 === M+S+F: summary and features, no evidence
 
-There is no example file for `M+S+F` yet; see <<msf>>.
+https://github.com/HUPO-PSI/mzTab-M/blob/main/examples/2.1/pending-validator/manual_null_null_MSF-feature-alignment_v2.1.mztab[`manual_null_null_MSF-feature-alignment_v2.1.mztab`] is a small hand-written file that records feature finding and alignment across two assays, deliberately without identification; see <<msf>>.
+It has two summary rows, each referring to one feature, and no evidence table.
+The identifier columns of the summary rows are `null`, and so are `SME_ID_REFS` and `SME_ID_REF_ambiguity_code` of every feature, because there is no evidence to refer to.
+Its metadata lists a "no database" entry and no `id_confidence_measure[n]`, which the profile does not require.
+
+NOTE: The file is in the `pending-validator/` folder because the jmzTab-m validator does not accept `M+S+F` as a declared profile yet.
 
 [[example-m-f-e]]
 === M+F+E: features with evidence, no summary

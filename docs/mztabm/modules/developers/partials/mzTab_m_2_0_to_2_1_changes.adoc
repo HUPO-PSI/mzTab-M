@@ -24,7 +24,7 @@
 
 | `mzTab-profile`
 a| The profile of the mzTab-M file, declaring which tables are present and which validation rule set applies. +
-MUST be one of: M (MTD only), M+S (MTD + SML), M+F (MTD + SMF), M+F+E (MTD + SMF + SME) or M+S+F+E (all four tables; the richest profile, corresponding to the structure recommended in mzTab-M 2.0/2.1). +
+MUST be one of: M (MTD only), M+S (MTD + SML), M+F (MTD + SMF), M+S+F (MTD + SML + SMF; permitted but discouraged, see the specification), M+F+E (MTD + SMF + SME) or M+S+F+E (all four tables; the richest profile, corresponding to the structure recommended in mzTab-M 2.0/2.1). +
 OPTIONAL; if absent (e.g. legacy mzTab-M 2.0 files, or files written before profiles were introduced), validators MUST infer the profile from the tables present and report it in the validation log. New files SHOULD set this field explicitly.
 | String
 | False
@@ -2162,7 +2162,7 @@ MTD	colunit-small_molecule_evidence	retention_time=[UO, UO:0000031, minute, ]
 | Description
 a| _(not present)_
 a| The profile of the mzTab-M file, declaring which tables are present and which validation rule set applies. +
-MUST be one of: M (MTD only), M+S (MTD + SML), M+F (MTD + SMF), M+F+E (MTD + SMF + SME) or M+S+F+E (all four tables; the richest profile, corresponding to the structure recommended in mzTab-M 2.0/2.1). +
+MUST be one of: M (MTD only), M+S (MTD + SML), M+F (MTD + SMF), M+S+F (MTD + SML + SMF; permitted but discouraged, see the specification), M+F+E (MTD + SMF + SME) or M+S+F+E (all four tables; the richest profile, corresponding to the structure recommended in mzTab-M 2.0/2.1). +
 OPTIONAL; if absent (e.g. legacy mzTab-M 2.0 files, or files written before profiles were introduced), validators MUST infer the profile from the tables present and report it in the validation log. New files SHOULD set this field explicitly.
 
 | Type

@@ -343,11 +343,12 @@ The cross-reference obligations under each profile are summarised below.
 |`M` |n/a (no SML table) |n/a (no SMF table)
 |`M+S` |MUST be null for every SML row (no SMF table to reference) |n/a (no SMF table)
 |`M+F` |n/a (no SML table) |MUST be null for every SMF row (no SME table to reference)
+|`M+S+F` |MUST contain at least one valid SMF_ID per SML row |MUST be null for every SMF row (no SME table to reference)
 |`M+F+E` |n/a (no SML table) |MUST contain at least one valid SME_ID for every SMF row that has been identified; MAY be null for unidentified features
 |`M+S+F+E` |MUST contain at least one valid SMF_ID per SML row |as `M+F+E`
 |===============================================================================
 
-The `SME_ID_REF_ambiguity_code` on an SMF row MUST be null whenever that row's `SME_ID_REFS` is null — that is, in every profile without an SME section (`M`, `M+S`, `M+F`). It is used only to disambiguate SMF rows that reference more than one SME element.
+The `SME_ID_REF_ambiguity_code` on an SMF row MUST be null whenever that row's `SME_ID_REFS` is null — that is, in every profile without an SME section (`M`, `M+S`, `M+F`, `M+S+F`). It is used only to disambiguate SMF rows that reference more than one SME element.
 
 [[figure-3]]
 image::img/media/figure3.png[image,width=100%,pdfwidth=100%,scaledwidth=100%, title=" A) The summary level (SML) reports the final assumed identification, allowing for ambiguity by “|” separated results in the relevant columns. B) The feature level (SMF) does not explicitly report identifications but references down to the SME level. Ambiguity is propagated via referencing multiple SME elements (rows) with different identification results. C) One SME element (one row) represents a single possible identification from some input evidence. Multiple identifications from the same input data share the same value for evidence_input_id. Ambiguity is captured by different rows for the same input data."]
@@ -595,7 +596,7 @@ To support a future evolution of the format, an mzTab file MUST report its versi
 [[profiles]]
 === Profiles
 
-An mzTab-M file MUST contain a Metadata (MTD) section. The presence of the Small Molecule (SML), Small Molecule Feature (SMF) and Small Molecule Evidence (SME) sections is governed by the file's _profile_, declared in the `mzTab-profile` metadata field (see <<mztab-profile>>). A profile declares which tables are present in the file, and thereby which validation rule set applies. Five profiles are defined; the definitive list, and the tables each profile requires, is given in <<table-profiles>>.
+An mzTab-M file MUST contain a Metadata (MTD) section. The presence of the Small Molecule (SML), Small Molecule Feature (SMF) and Small Molecule Evidence (SME) sections is governed by the file's _profile_, declared in the `mzTab-profile` metadata field (see <<mztab-profile>>). A profile declares which tables are present in the file, and thereby which validation rule set applies. Six profiles are defined; the definitive list, and the tables each profile requires, is given in <<table-profiles>>.
 
 Sections that ARE present MUST follow the table order MTD -> SML -> SMF -> SME, with a blank line separating each. Sections that are NOT required by the declared profile MUST be omitted entirely — no header line and no rows. An empty table (header line only, no rows) is NOT a substitute for omitting the section.
 
@@ -609,9 +610,9 @@ Some metadata (MTD) fields are only meaningful when a particular table is presen
 [cols="2,3",options="header",]
 |===============================================================================
 |MTD field |Required when…
-|`quantification_method` |the file reports quantified molecules — an SML or SMF section is present (`M+S`, `M+F`, `M+F+E`, `M+S+F+E`)
-|`small_molecule-quantification_unit` |the SML section is present (`M+S`, `M+S+F+E`)
-|`small_molecule_feature-quantification_unit` |the SMF section is present (`M+F`, `M+F+E`, `M+S+F+E`)
+|`quantification_method` |the file reports quantified molecules — an SML or SMF section is present (`M+S`, `M+F`, `M+S+F`, `M+F+E`, `M+S+F+E`)
+|`small_molecule-quantification_unit` |the SML section is present (`M+S`, `M+S+F`, `M+S+F+E`)
+|`small_molecule_feature-quantification_unit` |the SMF section is present (`M+F`, `M+S+F`, `M+F+E`, `M+S+F+E`)
 |`id_confidence_measure[n]` |the SME section is present (`M+F+E`, `M+S+F+E`)
 |`database[n]` |identification has been performed — an SME section is present, or SML rows carry identifiers
 |===============================================================================
@@ -626,7 +627,12 @@ Two table combinations are prohibited because they would contain cross-reference
 * *M+E* (MTD + SME, evidence without features). SME rows are addressable only through `SME_ID_REFS` on SMF rows; an evidence-only file would therefore contain unreachable evidence. There is no realistic workflow that produces SME without SMF: even direct-infusion identification produces a feature-equivalent observation (a single mass at a single retention "time", with `retention_time_in_seconds` null), which mzTab-M models as an SMF row.
 * *M+S+E* (MTD + SML + SME, no SMF). SML can reference SMF rows via `SMF_ID_REFS`, but SME is not directly addressable from SML. Allowing this combination would create evidence with no validated cross-reference path from the summary.
 
-The combination *M+S+F* (MTD + SML + SMF, no SME) is permitted but discouraged. It corresponds to the summary-with-features pattern tolerated in earlier versions. Producers writing summary-only output SHOULD instead declare profile `M+S` and omit the SMF section; producers with feature-level data SHOULD use `M+S+F+E` with at least one SME row per identified SMF. `M+S+F` is retained only for backwards compatibility and is NOT RECOMMENDED for new production.
+The combination *M+S+F* (MTD + SML + SMF, no SME) is permitted but discouraged. Like `M+S`, it provides no identification evidence. It is intended for two uses only:
+
+* an intermediate file, written by one step of a workflow before the SME section is added, and
+* a deliberate record of feature finding and alignment, with a summary, that does not record evidence for identification.
+
+Producers writing final output with identifications SHOULD declare profile `M+S+F+E`, with at least one SME row per identified SMF. Producers writing summary-only output SHOULD declare profile `M+S` and omit the SMF section.
 
 [[profile-lattice]]
 ==== Profile inclusion lattice

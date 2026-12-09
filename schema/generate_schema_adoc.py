@@ -767,7 +767,7 @@ def main():
         'The MTD section is always mandatory. The presence of the SML, SMF and '
         'SME sections is governed by the file\'s profile, declared in the '
         '`mzTab-profile` metadata field (see <<mztab-profile>>). '
-        'Five profiles are defined:',
+        'Six profiles are defined:',
         '',
         '[[table-profiles]]',
         '.mzTab-M profiles and the tables each requires.',
@@ -782,6 +782,10 @@ def main():
         'sections MUST NOT be present.',
         '|`M+F` |MTD + SMF |Quantified features without identification (output of '
         'preprocessing only). The SML and SME sections MUST NOT be present.',
+        '|`M+S+F` |MTD + SML + SMF |Summary and features without identification '
+        'evidence. Permitted but discouraged: intended only for an intermediate '
+        'file before the SME section is added, or for a deliberate record of '
+        'feature finding and alignment. The SME section MUST NOT be present.',
         '|`M+F+E` |MTD + SMF + SME |Quantified features with identification '
         'evidence, but no aggregated summary. The SML section MUST NOT be '
         'present. Every SME row MUST be referenced by at least one SMF row via '
@@ -812,7 +816,7 @@ def main():
         schema=schema,
         intro=(
             'The small molecule section is table-based. '
-            'It MUST be present in profiles M+S and M+S+F+E, and MUST be absent '
+            'It MUST be present in profiles M+S, M+S+F and M+S+F+E, and MUST be absent '
             'in profiles M, M+F and M+F+E (see <<table-profiles>>). '
             'When present, it MUST always come after the metadata section. '
             'Each row reports one final quantified molecule result. '
@@ -830,7 +834,7 @@ def main():
         intro=(
             'The small molecule feature section is table-based, representing individual MS regions '
             '(generally the elution profile for all isotopomers from a single charge state). '
-            'It MUST be present in profiles M+F, M+F+E and M+S+F+E, and MUST be '
+            'It MUST be present in profiles M+F, M+S+F, M+F+E and M+S+F+E, and MUST be '
             'absent in profiles M and M+S (see <<table-profiles>>). '
             'When present, it MUST always come after the Small Molecule Section '
             '(or after the metadata section when no Small Molecule Section is present). '
@@ -849,7 +853,7 @@ def main():
             'The small molecule evidence section is table-based, representing identification '
             'evidence for small molecules or features (e.g., database search results). '
             'It MUST be present in profiles M+F+E and M+S+F+E, and MUST be absent '
-            'in profiles M, M+S and M+F (see <<table-profiles>>). '
+            'in profiles M, M+S, M+F and M+S+F (see <<table-profiles>>). '
             'When present, it MUST always come after the Small Molecule Feature Section. '
             'All columns are MANDATORY except for "opt_" columns.'
         ),
