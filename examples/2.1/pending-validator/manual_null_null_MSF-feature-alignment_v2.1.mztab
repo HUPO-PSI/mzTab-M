@@ -142,8 +142,8 @@ MTD	small_molecule_feature-quantification_unit	[MS, MS:1001844, MS1 feature area
 
 COM	Summary: one row per aligned feature group. No identification was performed, so identifier columns are null and reliability is 4 (unknown compound).
 SMH	SML_ID	SMF_ID_REFS	database_identifier	chemical_formula	smiles	inchi	chemical_name	uri	theoretical_neutral_mass	adduct_ions	reliability	best_id_confidence_measure	best_id_confidence_value	abundance_assay[1]	abundance_assay[2]	abundance_study_variable[1]	abundance_study_variable[2]	abundance_variation_study_variable[1]	abundance_variation_study_variable[2]
-SML	1	1	null	null	null	null	null	null	null	[M+H]1+	null	null	null	152340.5	98765.0	152340.5	98765.0	NaN	NaN
-SML	2	2	null	null	null	null	null	null	null	null	null	null	null	4210.0	null	4210.0	null	NaN	null
+SML	1	1	null	null	null	null	null	null	null	[M+H]1+	4	null	null	152340.5	98765.0	152340.5	98765.0	NaN	NaN
+SML	2	2	null	null	null	null	null	null	null	null	4	null	null	4210.0	null	4210.0	null	NaN	null
 
 COM	Features: SME_ID_REFS and SME_ID_REF_ambiguity_code are null, as there is no evidence table.
 SFH	SMF_ID	SME_ID_REFS	SME_ID_REF_ambiguity_code	adduct_ion	isotopomer	exp_mass_to_charge	charge	retention_time_in_seconds	retention_time_in_seconds_start	retention_time_in_seconds_end	abundance_assay[1]	abundance_assay[2]
