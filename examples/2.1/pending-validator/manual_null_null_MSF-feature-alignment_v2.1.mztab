@@ -72,7 +72,7 @@ MTD	study_variable[1]-ms_run_refs	ms_run[1]
 MTD	study_variable[1]-average_function	[MS, MS:1002962, mean, ]
 MTD	study_variable[1]-variation_function	[MS, MS:1002885, standard error, ]
 MTD	study_variable[1]-description	Hepatocytes day 0 after treatment
-MTD	study_variable[2]	day 1
+MTD	study_variable[2]	1
 MTD	study_variable[2]-assay_refs	assay[2]
 MTD	study_variable[2]-ms_run_refs	ms_run[2]
 MTD	study_variable[2]-average_function	[MS, MS:1002962, mean, ]
