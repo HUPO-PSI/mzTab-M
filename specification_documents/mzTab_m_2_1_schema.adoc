@@ -155,7 +155,7 @@ MTD	description	Analysis of lipid profiles in brain tissue samples examining the
 MTD	sample_processing[1]	[MSIO, MSIO:0000107, metabolism quenching using precooled 60 percent methanol ammonium bicarbonate buffer,]
 MTD	sample_processing[2]	[MSIO, MSIO:0000146, centrifugation,]
 MTD	sample_processing[3]	[MSIO, MSIO:0000141, metabolite extraction,]
-MTD	sample_processing[4]	[MSIO, MSIO:0000141, silylation,]
+MTD	sample_processing[4]	[MSIO, MSIO:0000117, silylation,]
 ----
 |============================================================
 
@@ -643,7 +643,7 @@ MTD	ms_run[1]-usi_identifier	mzspec:PXD000561:Adult_Frontalcortex_bRP_Elite_85_f
 
 [cols="20,80",]
 |============================================================
-|*Description* |Additional parameters of the MS run, separated by bars.
+|*Description* |Additional parameters of the MS run, separated by bars. A parameter's value MAY itself be a parameter, given with all four fields, e.g. `[MS, MS:1000031, instrument model, [MS, MS:1001911, Q Exactive, ]]`; nesting is one level deep.
 |*Type* |Parameter List
 |*Mandatory* |False
 |*Example* a|
@@ -745,7 +745,7 @@ MTD	assay[1]-protocol_refs	protocol[1]\| protocol[2]
 
 [cols="20,80",]
 |============================================================
-|*Description* |Additional parameters of the assay, separated by bars.
+|*Description* |Additional parameters of the assay, separated by bars. A parameter's value MAY itself be a parameter, given with all four fields, e.g. `[MS, MS:1000031, instrument model, [MS, MS:1001911, Q Exactive, ]]`; nesting is one level deep.
 |*Type* |Parameter List
 |*Mandatory* |False
 |*Example* a|
@@ -1027,12 +1027,12 @@ MTD	protocol[1]-description	Proteins were precipitated with cold methanol and th
 
 [cols="20,80",]
 |============================================================
-|*Description* |The protocol parameters.
+|*Description* |The protocol parameters, separated by bars. A parameter's value MAY itself be a parameter, given with all four fields, e.g. `[MS, MS:1000031, instrument model, [MS, MS:1001911, Q Exactive, ]]`; nesting is one level deep.
 |*Type* |Parameter List
 |*Mandatory* |False
 |*Example* a|
 ----
-MTD	protocol[1]-parameters	[, , solvent composition, methanol:water 8:2]
+MTD	protocol[1]-parameters	[, , solvent composition, methanol:water 8:2]\|[, , extraction solvent, [CHEBI, CHEBI:17790, methanol, ]]
 ----
 |============================================================
 

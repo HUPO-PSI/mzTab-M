@@ -894,7 +894,7 @@ def main():
         'protocol[n]-name': 'MTD\tprotocol[1]-name\tSample preparation',
         'protocol[n]-type': 'MTD\tprotocol[1]-type\t[MSIO, MSIO:0000141, metabolite extraction, ]',
         'protocol[n]-description': 'MTD\tprotocol[1]-description\tProteins were precipitated with cold methanol and the supernatant was collected.',
-        'protocol[n]-parameters': 'MTD\tprotocol[1]-parameters\t[, , solvent composition, methanol:water 8:2]',
+        'protocol[n]-parameters': 'MTD\tprotocol[1]-parameters\t[, , solvent composition, methanol:water 8:2]|[, , extraction solvent, [CHEBI, CHEBI:17790, methanol, ]]',
         'cv[n]-label': 'MTD\tcv[1]-label\tMS',
         'cv[n]-full_name': 'MTD\tcv[1]-full_name\tPSI-MS controlled vocabulary',
         'cv[n]-version': 'MTD\tcv[1]-version\t4.1.195',
