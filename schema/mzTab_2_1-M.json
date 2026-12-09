@@ -49,7 +49,7 @@
           "anyOf": [
             {
               "items": {
-                "$ref": "#/$defs/Parameter"
+                "$ref": "#/$defs/ExtendedParameter"
               },
               "type": "array"
             },
@@ -57,7 +57,7 @@
               "type": "null"
             }
           ],
-          "default": [],
+          "default": null,
           "description": "Additional user or cv parameters.",
           "ignore": false,
           "list_concatenation_str": null,
@@ -85,7 +85,7 @@
           "non_indexed_list_value": false,
           "object_level_value": false,
           "referenced_field_name": null,
-          "title": "External Uri"
+          "title": "External URI"
         },
         "sample_ref": {
           "allow_multiple": false,
@@ -156,7 +156,7 @@
             "MTD\tassay[1]-protocol_refs\tprotocol[1]| protocol[2]"
           ]
         },
-        "parameters": {
+        "parameter": {
           "allow_multiple": false,
           "anyOf": [
             {
@@ -170,17 +170,17 @@
             }
           ],
           "default": null,
-          "description": "Additional parameters of the assay, separated by bars.",
+          "description": "Additional parameters of the assay.",
+          "examples": [
+            "MTD\tassay[1]-parameter[1]\t[MS, MS:1000031, instrument model, [MS, MS:1000449, LTQ Orbitrap,]]"
+          ],
           "ignore": false,
-          "list_concatenation_str": "|",
+          "list_concatenation_str": null,
           "mztab_example": null,
           "non_indexed_list_value": false,
           "object_level_value": false,
           "referenced_field_name": null,
-          "title": "Parameters",
-          "examples": [
-            "MTD\tassay[1]-parameter[1]\t[MS, MS:1000031, instrument model, [MS, MS:1000449, LTQ Orbitrap,]]"
-          ]
+          "title": "Parameter"
         }
       },
       "title": "Assay",
@@ -290,7 +290,30 @@
           "non_indexed_list_value": false,
           "object_level_value": false,
           "referenced_field_name": null,
-          "title": "Uri"
+          "title": "URI"
+        },
+        "custom": {
+          "allow_multiple": false,
+          "anyOf": [
+            {
+              "items": {
+                "$ref": "#/$defs/ExtendedParameter"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Additional user or cv parameters.",
+          "ignore": false,
+          "list_concatenation_str": null,
+          "mztab_example": null,
+          "non_indexed_list_value": false,
+          "object_level_value": false,
+          "referenced_field_name": null,
+          "title": "Custom"
         }
       },
       "title": "CV",
@@ -514,6 +537,29 @@
           "object_level_value": false,
           "referenced_field_name": null,
           "title": "Orcid"
+        },
+        "custom": {
+          "allow_multiple": false,
+          "anyOf": [
+            {
+              "items": {
+                "$ref": "#/$defs/ExtendedParameter"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Additional user or cv parameters.",
+          "ignore": false,
+          "list_concatenation_str": null,
+          "mztab_example": null,
+          "non_indexed_list_value": false,
+          "object_level_value": false,
+          "referenced_field_name": null,
+          "title": "Custom"
         }
       },
       "title": "Contact",
@@ -616,7 +662,30 @@
           "non_indexed_list_value": false,
           "object_level_value": false,
           "referenced_field_name": null,
-          "title": "Uri"
+          "title": "URI"
+        },
+        "custom": {
+          "allow_multiple": false,
+          "anyOf": [
+            {
+              "items": {
+                "$ref": "#/$defs/ExtendedParameter"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Additional user or cv parameters.",
+          "ignore": false,
+          "list_concatenation_str": null,
+          "mztab_example": null,
+          "non_indexed_list_value": false,
+          "object_level_value": false,
+          "referenced_field_name": null,
+          "title": "Custom"
         }
       },
       "title": "Database",
@@ -843,6 +912,29 @@
           "object_level_value": false,
           "referenced_field_name": null,
           "title": "Detector"
+        },
+        "custom": {
+          "allow_multiple": false,
+          "anyOf": [
+            {
+              "items": {
+                "$ref": "#/$defs/ExtendedParameter"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Additional user or cv parameters.",
+          "ignore": false,
+          "list_concatenation_str": null,
+          "mztab_example": null,
+          "non_indexed_list_value": false,
+          "object_level_value": false,
+          "referenced_field_name": null,
+          "title": "Custom"
         }
       },
       "title": "Instrument",
@@ -899,7 +991,7 @@
           "non_indexed_list_value": false,
           "object_level_value": false,
           "referenced_field_name": null,
-          "title": "Mztab Version"
+          "title": "mzTab-version"
         },
         "mzTab-ID": {
           "allow_multiple": false,
@@ -924,7 +1016,7 @@
           "non_indexed_list_value": false,
           "object_level_value": false,
           "referenced_field_name": null,
-          "title": "Mztab Id"
+          "title": "mzTab-ID"
         },
         "mzTab-profile": {
           "allow_multiple": false,
@@ -955,7 +1047,7 @@
           "non_indexed_list_value": false,
           "object_level_value": false,
           "referenced_field_name": null,
-          "title": "Mztab Profile"
+          "title": "mzTab-profile"
         },
         "title": {
           "allow_multiple": false,
@@ -1081,7 +1173,7 @@
           "non_indexed_list_value": false,
           "object_level_value": false,
           "referenced_field_name": null,
-          "title": "Uri",
+          "title": "URI",
           "examples": [
             "MTD\turi[1]\thttps://www.ebi.ac.uk/metabolights/MTBLS517"
           ]
@@ -1107,7 +1199,7 @@
           "non_indexed_list_value": false,
           "object_level_value": false,
           "referenced_field_name": null,
-          "title": "External Study Uri",
+          "title": "External Study URI",
           "examples": [
             "MTD\texternal_study_uri[1]\thttps://www.ebi.ac.uk/metabolights/MTBLS517/files/i_Investigation.txt"
           ]
@@ -1405,7 +1497,7 @@
           "anyOf": [
             {
               "items": {
-                "$ref": "#/$defs/Parameter"
+                "$ref": "#/$defs/ExtendedParameter"
               },
               "type": "array"
             },
@@ -1452,7 +1544,8 @@
           "non_indexed_list_value": false,
           "object_level_value": false,
           "referenced_field_name": null,
-          "title": "CV"
+          "title": "CV",
+          "default": null
         },
         "small_molecule-quantification_unit": {
           "allow_multiple": false,
@@ -1658,9 +1751,6 @@
           "title": "Colunit Small Molecule Evidence"
         }
       },
-      "required": [
-        "cv"
-      ],
       "title": "Metadata",
       "type": "object",
       "description": "The metadata section provides additional information about the dataset(s) reported in the mzTab file. All fields in the metadata section are optional apart from those noted as mandatory. The fields in the metadata section MUST be reported in order of the various fields listed here. The field’s name and value MUST be separated by a tab character.",
@@ -1899,7 +1989,7 @@
             "MTD\tms_run[1]-usi_identifier\tmzspec:PXD000561:Adult_Frontalcortex_bRP_Elite_85_f09"
           ]
         },
-        "parameters": {
+        "custom": {
           "allow_multiple": false,
           "anyOf": [
             {
@@ -1913,17 +2003,40 @@
             }
           ],
           "default": null,
-          "description": "Additional parameters of the assay, separated by bars.",
+          "description": "Additional parameters of the assay.",
           "ignore": false,
-          "list_concatenation_str": "|",
+          "list_concatenation_str": null,
           "mztab_example": null,
           "non_indexed_list_value": false,
           "object_level_value": false,
           "referenced_field_name": null,
-          "title": "Parameters",
+          "title": "Custom"
+        },
+        "parameter": {
+          "allow_multiple": false,
+          "anyOf": [
+            {
+              "items": {
+                "$ref": "#/$defs/ExtendedParameter"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Additional parameters of the assay.",
           "examples": [
             "MTD\tms_run[1]-parameter[1]\t[MS, MS:1000031, instrument model, [MS, MS:1000449, LTQ Orbitrap,]]"
-          ]
+          ],
+          "ignore": false,
+          "list_concatenation_str": null,
+          "mztab_example": null,
+          "non_indexed_list_value": false,
+          "object_level_value": false,
+          "referenced_field_name": null,
+          "title": "Parameter"
         }
       },
       "title": "MsRun",
@@ -2073,6 +2186,9 @@
           "anyOf": [
             {
               "type": "string"
+            },
+            {
+              "type": "null"
             }
           ],
           "default": "",
@@ -2090,6 +2206,9 @@
           "anyOf": [
             {
               "type": "string"
+            },
+            {
+              "type": "null"
             }
           ],
           "default": "",
@@ -2192,7 +2311,7 @@
           "referenced_field_name": null,
           "title": "Description"
         },
-        "parameters": {
+        "parameter": {
           "allow_multiple": false,
           "anyOf": [
             {
@@ -2208,12 +2327,12 @@
           "default": null,
           "description": "The protocol parameters.",
           "ignore": false,
-          "list_concatenation_str": "|",
+          "list_concatenation_str": null,
           "mztab_example": null,
           "non_indexed_list_value": false,
           "object_level_value": false,
           "referenced_field_name": null,
-          "title": "Parameters"
+          "title": "Parameter"
         }
       },
       "title": "Protocol",
@@ -2322,6 +2441,29 @@
           "object_level_value": false,
           "referenced_field_name": null,
           "title": "Accession"
+        },
+        "custom": {
+          "allow_multiple": false,
+          "anyOf": [
+            {
+              "items": {
+                "$ref": "#/$defs/ExtendedParameter"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Additional user or cv parameters.",
+          "ignore": false,
+          "list_concatenation_str": null,
+          "mztab_example": null,
+          "non_indexed_list_value": false,
+          "object_level_value": false,
+          "referenced_field_name": null,
+          "title": "Custom"
         }
       },
       "title": "PublicationItem",
@@ -2375,7 +2517,7 @@
           "anyOf": [
             {
               "items": {
-                "$ref": "#/$defs/Parameter"
+                "$ref": "#/$defs/ExtendedParameter"
               },
               "type": "array"
             },
@@ -2809,7 +2951,7 @@
           "mztab_example": null,
           "referenced_field_name": null,
           "referenced_section": null,
-          "title": "Uri"
+          "title": "URI"
         },
         "derivatized_form": {
           "anyOf": [
@@ -2837,7 +2979,8 @@
         "adduct_ion": {
           "anyOf": [
             {
-              "type": "string"
+              "type": "string",
+              "pattern": "^\\[\\d*M([-][\\w\\d])\\]\\d*[+-]$"
             },
             {
               "type": "null"
@@ -3235,7 +3378,7 @@
           "anyOf": [
             {
               "type": "string",
-              "pattern": "\\[\\d*M([-][\\w\\d])\\]\\d*[+-]"
+              "pattern": "^\\[\\d*M([-][\\w\\d])\\]\\d*[+-]$"
             },
             {
               "type": "null"
@@ -4097,6 +4240,29 @@
           "object_level_value": false,
           "referenced_field_name": null,
           "title": "Setting"
+        },
+        "custom": {
+          "allow_multiple": false,
+          "anyOf": [
+            {
+              "items": {
+                "$ref": "#/$defs/ExtendedParameter"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Additional user or cv parameters.",
+          "ignore": false,
+          "list_concatenation_str": null,
+          "mztab_example": null,
+          "non_indexed_list_value": false,
+          "object_level_value": false,
+          "referenced_field_name": null,
+          "title": "Custom"
         }
       },
       "title": "Software",
@@ -4180,12 +4346,15 @@
         },
         "name": {
           "allow_multiple": false,
-          "oneOf": [
+          "anyOf": [
             {
               "type": "string"
             },
             {
               "$ref": "#/$defs/Parameter"
+            },
+            {
+              "type": "null"
             }
           ],
           "default": null,
@@ -4306,6 +4475,29 @@
           "object_level_value": false,
           "referenced_field_name": null,
           "title": "Description"
+        },
+        "custom": {
+          "allow_multiple": false,
+          "anyOf": [
+            {
+              "items": {
+                "$ref": "#/$defs/ExtendedParameter"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Additional user or cv parameters.",
+          "ignore": false,
+          "list_concatenation_str": null,
+          "mztab_example": null,
+          "non_indexed_list_value": false,
+          "object_level_value": false,
+          "referenced_field_name": null,
+          "title": "Custom"
         }
       },
       "title": "StudyVariable",
@@ -4410,10 +4602,12 @@
                 "xsd:date",
                 "xsd:time",
                 "xsd:dateTime",
-                "xsd:anyURI",
-                "Parameter"
+                "xsd:anyURI"
               ],
               "type": "string"
+            },
+            {
+              "$ref": "#/$defs/Parameter"
             },
             {
               "type": "null"
@@ -4477,6 +4671,29 @@
           "examples": [
             "MTD\tstudy_variable_group[1]-study_variable_refs\tstudy_variable[1]| study_variable[2]"
           ]
+        },
+        "custom": {
+          "allow_multiple": false,
+          "anyOf": [
+            {
+              "items": {
+                "$ref": "#/$defs/ExtendedParameter"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Additional user or cv parameters.",
+          "ignore": false,
+          "list_concatenation_str": null,
+          "mztab_example": null,
+          "non_indexed_list_value": false,
+          "object_level_value": false,
+          "referenced_field_name": null,
+          "title": "Custom"
         }
       },
       "title": "StudyVariableGroup",
@@ -4529,7 +4746,7 @@
           "title": "Value"
         }
       },
-      "title": "Uri",
+      "title": "URI",
       "type": "object",
       "description": "A URI pointing to the file’s source data (e.g., a MetaboLights records) or an external file with more details about the study design.",
       "examples": [
