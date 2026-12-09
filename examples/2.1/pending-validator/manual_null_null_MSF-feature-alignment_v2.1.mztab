@@ -66,7 +66,7 @@ MTD	assay[2]-sample_ref	sample[2]
 MTD	assay[2]-ms_run_ref	ms_run[2]
 MTD	assay[2]-protocol_refs	protocol[1]
 MTD	assay[2]-parameters	[, , injection volume, 5 uL]
-MTD	study_variable[1]	day 0
+MTD	study_variable[1]	0
 MTD	study_variable[1]-assay_refs	assay[1]
 MTD	study_variable[1]-ms_run_refs	ms_run[1]
 MTD	study_variable[1]-average_function	[MS, MS:1002962, mean, ]
