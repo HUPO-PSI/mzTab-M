@@ -218,6 +218,159 @@ html[data-mztab-theme] .doc .quick-access .quick-access-grid li:hover a {
   }
 }
 
+/* ------------------------------------- Quick access: interactive logo
+   Markup in modules/ROOT/partials/quick-access.adoc, behaviour in
+   js/site-mztabm-theme.js. The box content wraps: "Section overview" title, the logo with
+   the explanation panel beside it (below it on narrow screens), then the
+   "Quick access" title and the link grid. */
+.doc .openblock.quick-access > .content {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 1.5rem;
+}
+
+.doc .quick-access > .content > .quick-access-title,
+.doc .quick-access > .content > .quick-access-grid {
+  flex: 1 1 100%;
+}
+
+.doc .quick-access > .content > .quick-access-title.qa-links-title {
+  margin-top: 1.25rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--mz-border);
+}
+
+.doc .quick-access .mz-logo {
+  flex: 0 0 11.5rem;
+  margin: 0 auto;
+}
+
+.doc .quick-access .mz-logo svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+/* Per-section colors: --c line/label, --t tint, plus a deeper label color
+   that keeps >= 4.2:1 on the active (strongest) tint in light mode. */
+.mz-logo-mtd { --c: var(--mz-mtd); --t: var(--mz-mtd-tint); --lbl: #2b4560; }
+.mz-logo-sml { --c: var(--mz-sml); --t: var(--mz-sml-tint); --lbl: #35572f; }
+.mz-logo-smf { --c: var(--mz-smf); --t: var(--mz-smf-tint); --lbl: #6b4e12; }
+.mz-logo-sme { --c: var(--mz-sme); --t: var(--mz-sme-tint); --lbl: #7a3216; }
+
+.mz-logo-base { fill: #fff; stroke: var(--c); stroke-width: 0.6; }
+.mz-logo-fill { fill: var(--t); opacity: 0.55; }
+.mz-logo-fold { fill: var(--c); opacity: 0.5; }
+.mz-logo-line { fill: var(--c); opacity: 0.35; }
+.mz-logo-label {
+  fill: var(--lbl);
+  font-family: inherit;
+  font-size: 5px;
+  font-weight: 700;
+  pointer-events: none;
+}
+
+.mz-logo-ready .mz-logo-layer { cursor: pointer; outline: none; }
+
+.mz-logo-layer.is-active .mz-logo-sheet {
+  transform: translateY(-4px);
+  filter: drop-shadow(0 1.5px 1.5px rgba(0, 0, 0, 0.25));
+}
+
+.mz-logo-layer.is-active .mz-logo-fill { opacity: 0.95; }
+
+.mz-logo-layer:focus-visible .mz-logo-base {
+  stroke-width: 1.3;
+  stroke-dasharray: 2 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .mz-logo-sheet { transition: transform 0.25s ease, filter 0.25s ease; }
+  .mz-logo-fill { transition: opacity 0.25s ease; }
+}
+
+/* Dark mode: dark sheets with the light text-safe hues (>= 5:1). */
+html.dark-theme .mz-logo-mtd { --c: var(--mz-mtd-text); --t: var(--mz-mtd); --lbl: var(--mz-mtd-text); }
+html.dark-theme .mz-logo-sml { --c: var(--mz-sml-text); --t: var(--mz-sml); --lbl: var(--mz-sml-text); }
+html.dark-theme .mz-logo-smf { --c: var(--mz-smf-text); --t: var(--mz-smf); --lbl: var(--mz-smf-text); }
+html.dark-theme .mz-logo-sme { --c: var(--mz-sme-text); --t: var(--mz-sme); --lbl: var(--mz-sme-text); }
+html.dark-theme .mz-logo-base { fill: var(--mz-surface); }
+html.dark-theme .mz-logo-fill { opacity: 0.25; }
+html.dark-theme .mz-logo-layer.is-active .mz-logo-fill { opacity: 0.5; }
+html.dark-theme .mz-logo-layer.is-active .mz-logo-sheet {
+  filter: drop-shadow(0 1.5px 2px rgba(0, 0, 0, 0.7));
+}
+
+/* Explanation panel (an AsciiDoc description list) */
+.doc .quick-access .dlist.mz-logo-sections {
+  flex: 1 1 18rem;
+  min-width: 0;
+  margin: 0.5rem 0 0;
+}
+
+.doc .quick-access .mz-logo-sections dl { margin: 0; }
+
+.doc .quick-access .mz-logo-sections dt {
+  margin: 0.6rem 0 0.15rem;
+  font-style: normal;
+  font-weight: 700;
+  color: var(--mz-ink);
+}
+
+.doc .quick-access .mz-logo-sections dd { margin: 0 0 0.4rem; }
+.doc .quick-access .mz-logo-sections dd p { margin: 0 0 0.35rem; line-height: 1.5; }
+
+.mz-logo-entry.mz-logo-mtd { --sec-text: var(--mz-mtd-text); --sec-wash: var(--mz-mtd-wash); }
+.mz-logo-entry.mz-logo-sml { --sec-text: var(--mz-sml-text); --sec-wash: var(--mz-sml-wash); }
+.mz-logo-entry.mz-logo-smf { --sec-text: var(--mz-smf-text); --sec-wash: var(--mz-smf-wash); }
+.mz-logo-entry.mz-logo-sme { --sec-text: var(--mz-sme-text); --sec-wash: var(--mz-sme-wash); }
+
+/* Once the script has run, all entries share one grid cell, so the panel
+   keeps the height of the longest text and does not jump while switching. */
+.doc .quick-access .mz-logo-ready .mz-logo-sections dl { display: grid; }
+
+.doc .quick-access .mz-logo-ready .mz-logo-entry {
+  grid-area: 1 / 1;
+  visibility: hidden;
+}
+
+.doc .quick-access .mz-logo-ready .mz-logo-entry.is-active { visibility: visible; }
+
+.doc .quick-access .mz-logo-ready .mz-logo-entry dt {
+  margin-top: 0;
+  font-size: 1.25rem;
+  line-height: 1.3;
+  color: var(--sec-text, var(--mz-ink));
+}
+
+.doc .quick-access .mz-logo-key {
+  display: inline-block;
+  margin-right: 0.4rem;
+  padding: 0.05rem 0.4rem;
+  border-radius: 0.25rem;
+  background: var(--sec-wash);
+  font-family: "Roboto Mono", monospace;
+  font-size: 0.85rem;
+  font-style: normal;
+  vertical-align: 0.15em;
+}
+
+.doc .quick-access .mz-logo-hint p {
+  margin: 0;
+  color: var(--mz-ink);
+  opacity: 0.8;
+}
+
+.doc .quick-access .mz-logo-sections a,
+html[data-mztab-theme] .doc .quick-access .mz-logo-sections a {
+  color: var(--sec-text);
+  font-weight: 600;
+}
+
+.doc .quick-access .mz-logo-sections a::after { content: " \2192"; }
+
 @media print {
   .doc .openblock.quick-access {
     display: none;
