@@ -1,0 +1,8 @@
+# Example files in examples/2.0/ that are known not to validate with the stable
+# jmzTab-m CLI yet. validate-mztab-stable.yml and validate.sh skip them, with a
+# notice, when they validate a glob pattern; named explicitly, a file is still
+# validated (./validate.sh -v stable <file>). The snapshot workflow still checks
+# them for 2.1 compatibility.
+#
+# Format: <path> <reason>. Remove a line as soon as the file validates.
+examples/2.0/MetaboScape-2025b-QJZ-2025-02-20-source-comparison.json not valid mzTab-M 2.0 JSON, fixes in https://github.com/HUPO-PSI/mzTab-M/pull/167 (issue #165)

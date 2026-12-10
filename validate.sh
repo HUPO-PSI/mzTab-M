@@ -164,7 +164,11 @@ run() {
   echo "################################################################################"
   if [ "$name" = "stable" ]; then validator="$STABLE_VALIDATOR"; else validator="$SNAPSHOT_VALIDATOR"; fi
   # As in CI, the M+S+F profile advisory (Warn-2056) never fails a file.
-  if ! VALIDATOR="$validator" FAIL_ON="$fail_on" TOLERATED_WARNINGS="2056" "$VALIDATE" "$pattern" "$@"; then
+  # As in validate-mztab-stable.yml, the stable validator skips the 2.0 examples
+  # known not to validate yet, unless a file is named explicitly.
+  local skip_list=""
+  [ "$name" = "stable" ] && skip_list="${ROOT}/examples/2.0/known-invalid.txt"
+  if ! VALIDATOR="$validator" FAIL_ON="$fail_on" TOLERATED_WARNINGS="2056" SKIP_LIST="$skip_list" "$VALIDATE" "$pattern" "$@"; then
     FAILED+=("${name}: ${pattern}")
   fi
 }

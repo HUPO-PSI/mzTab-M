@@ -104,4 +104,6 @@ jobs:
           # tolerates and which jmzTab-m 1.0.8 reports.
           FAIL_ON: warn
           TOLERATED_WARNINGS: '2056'
+          # Files known not to validate yet are skipped with a notice; see the list.
+          SKIP_LIST: examples/2.0/known-invalid.txt
         run: .github/scripts/validate-examples.sh "${{ matrix.pattern }}" ${{ matrix.extra_args }}

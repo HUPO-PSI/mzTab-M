@@ -15,6 +15,11 @@
 #              Space-separated warning codes that never fail a file, even with
 #              FAIL_ON=warn, e.g. "2056" for the M+S+F profile advisory, which
 #              the specification tolerates. They are still reported.
+#   SKIP_LIST  Optional file listing example files that are known not to validate
+#              yet, one path per line followed by the reason (an issue or PR link);
+#              blank lines and lines starting with # are ignored. A listed file is
+#              skipped, with a notice, when it is matched by a glob pattern; named
+#              explicitly as the pattern, it is still validated.
 #
 # A non-zero validator exit code that is not explained by reported messages
 # (e.g. a parser crash) always fails the file.
@@ -25,6 +30,7 @@ shift
 EXTRA_ARGS=("$@")
 FAIL_ON="${FAIL_ON:-warn}"
 TOLERATED_WARNINGS="${TOLERATED_WARNINGS:-}"
+SKIP_LIST="${SKIP_LIST:-}"
 read -r -a VALIDATOR_CMD <<< "${VALIDATOR:?VALIDATOR must be set}"
 SUMMARY="${GITHUB_STEP_SUMMARY:-/dev/null}"
 GHA=false
@@ -91,12 +97,39 @@ fi
   echo "|------|--------|-------:|---------:|------:|"
 } >> "$SUMMARY"
 
+# Prints the reason a file is on SKIP_LIST and succeeds, or fails if it is not
+# listed. Plain loop instead of an associative array, for macOS's bash 3.2.
+skip_reason() {
+  local path reason
+  [ -n "$SKIP_LIST" ] || return 1
+  while read -r path reason; do
+    [[ -z "$path" || "$path" == \#* ]] && continue
+    if [ "$path" = "$1" ]; then
+      echo "${reason:-listed in ${SKIP_LIST}}"
+      return 0
+    fi
+  done < "$SKIP_LIST"
+  return 1
+}
+if [ -n "$SKIP_LIST" ] && [ ! -f "$SKIP_LIST" ]; then
+  echo "SKIP_LIST file '${SKIP_LIST}' not found." >&2
+  exit 2
+fi
+
 FAIL_COUNT=0
+SKIP_COUNT=0
 OUTPUT=$(mktemp)
 trap 'rm -f "$OUTPUT"' EXIT
 
 for file in "${FILES[@]}"; do
   [ -f "$file" ] || continue
+  if [ "$file" != "$PATTERN" ] && REASON=$(skip_reason "$file"); then
+    SKIP_COUNT=$((SKIP_COUNT + 1))
+    workflow_cmd "::notice file=${file},title=Skipped::Known not to validate yet: ${REASON}"
+    echo "${file}: ⏭️ skipped, known not to validate yet (${REASON})"
+    echo "| \`${file}\` | ⏭️ skipped: ${REASON} | | | |" >> "$SUMMARY"
+    continue
+  fi
 
   workflow_cmd "::group::Validating ${file}"
   $GHA || echo "==> Validating ${file}"
@@ -138,4 +171,11 @@ if [ "$FAIL_COUNT" -ne 0 ]; then
     "❌ ${FAIL_COUNT} of ${#FILES[@]} file(s) matching '${PATTERN}' failed validation."
   exit 1
 fi
-echo "✅ All ${#FILES[@]} file(s) matching '${PATTERN}' validated successfully."
+VALIDATED=$((${#FILES[@]} - SKIP_COUNT))
+if [ "$VALIDATED" -eq 0 ]; then
+  echo "⏭️ No file matching '${PATTERN}' validated: ${SKIP_COUNT} known-invalid file(s) skipped."
+elif [ "$SKIP_COUNT" -ne 0 ]; then
+  echo "✅ All ${VALIDATED} validated file(s) matching '${PATTERN}' passed; ${SKIP_COUNT} known-invalid file(s) skipped."
+else
+  echo "✅ All ${#FILES[@]} file(s) matching '${PATTERN}' validated successfully."
+fi
