@@ -652,7 +652,7 @@
     "sample_processing": [
       {
         "id": 1,
-        "sample_processing": [
+        "sampleProcessing": [
           {
             "cv_label": "",
             "cv_accession": "",
