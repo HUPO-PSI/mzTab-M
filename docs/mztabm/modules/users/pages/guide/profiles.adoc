@@ -115,7 +115,7 @@ https://github.com/HUPO-PSI/mzTab-M/blob/main/examples/2.1/manual_null_MTD-only.
 It consists of comment and metadata lines only.
 It also gives `quantification_method` and a `database[1]` entry ("no database"), which the `M` profile does not require; `quantification_method` describes the `SML` or `SMF` tables, which the file does not have, so a validator accepts it with an informational message.
 
-image::guide/mtd-only-anatomy.svg["Blocks of manual_null_MTD-only.mztab in file order: 3 COM lines and 50 MTD lines, no tables; the declared profile is M."]
+image::guide/mtd-only-anatomy.svg["Blocks of manual_null_MTD-only.mztab in file order: 3 COM lines and 51 MTD lines, no tables; the declared profile is M."]
 
 [[example-m-s]]
 === M+S: summary only
@@ -160,10 +160,10 @@ https://github.com/HUPO-PSI/mzTab-M/blob/main/examples/2.1/manual_null_null_lipi
 image::guide/lipidomics-anatomy.svg["Blocks of manual_null_null_lipidomics_v2.1.mztab in file order: 1 COM line, 60 MTD lines, 1 COM line, the SMF header and 4 rows, 2 COM lines, the SME header and 4 rows; the declared profile is M+F+E."]
 
 Without a summary table, every evidence row is reached from a feature.
-Feature 1 has the adduct `+[M+H]1++` and refers to evidence row 1, which is named "LacCer d18:1/12:0".
-Features 2 to 4 give their adduct as `null`; each refers to one evidence row (2 to 4) that names a fragment of Cer d18:1/24:0:
+Feature 1 has the adduct `+[M+H]1++` and refers to evidence row 1, which is named "Cer 18:1;O2/24:0".
+Features 2 to 4 give their adduct as `null`; each refers to one evidence row (2 to 4) that names a fragment of Cer 18:1;O2/24:0:
 
-image::guide/lipidomics-table-links.svg["Links between table rows of the lipidomics example: SMF 1 (adduct [M+H]1+, m/z 650.6432) refers to SME 1 (LacCer d18:1/12:0, input 1, rank 1); SMF 2, 3 and 4 (adduct null; m/z 252.2677, 264.2689 and 282.2788) refer to SME 2, 3 and 4, fragments of Cer d18:1/24:0 (input 2, rank 1)."]
+image::guide/lipidomics-table-links.svg["Links between table rows of the lipidomics example: SMF 1 (adduct [M+H]1+, m/z 650.6432) refers to SME 1 (Cer 18:1;O2/24:0, input 1, rank 1); SMF 2, 3 and 4 (adduct null; m/z 252.2677, 264.2689 and 282.2788) refer to SME 2, 3 and 4, the fragments Cer 18:1;O2/24:0 W' - CHO, W'' and W' (input 2, rank 1)."]
 
 [[example-m-s-f-e]]
 === M+S+F+E: the full result
