@@ -7,7 +7,7 @@ against the matching jmzTab-m validator in CI:
 
 - **`2.0/`** — files that conform to mzTab-M **2.0.0**. Validated by
   [`validate-mztab-stable.yml`](../.github/workflows/validate-mztab-stable.yml)
-  with the released jmzTab-m CLI **1.0.8**. These must validate cleanly. Files
+  with the released jmzTab-m CLI **1.0.9**. These must validate cleanly. Files
   that are known not to validate yet are listed, with the issue or pull request
   that fixes them, in [`2.0/known-invalid.txt`](2.0/known-invalid.txt); the
   stable checks skip them with a notice.

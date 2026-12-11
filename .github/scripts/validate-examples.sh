@@ -7,7 +7,7 @@
 # Usage: validate-examples.sh <glob pattern> [extra validator args...]
 #
 # Environment:
-#   VALIDATOR  Command that runs the jmzTab-m CLI, e.g. "java -jar jmztabm-cli-1.0.8.jar"
+#   VALIDATOR  Command that runs the jmzTab-m CLI, e.g. "java -jar jmztabm-cli-1.0.9.jar"
 #              or "./jmztabm-validator".
 #   FAIL_ON    "warn" (default): [Warn-…] and [Error-…] messages fail a file.
 #              "error": only [Error-…] messages fail a file; warnings are annotated.
