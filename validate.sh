@@ -12,10 +12,10 @@
 # Validators are cached in build/validator/.
 set -uo pipefail
 
-JMZTABM_VERSION="${JMZTABM_VERSION:-1.0.8}"
+JMZTABM_VERSION="${JMZTABM_VERSION:-1.0.9}"
 # SHA-256 of the default stable CLI jar; checked only for that version.
-JMZTABM_SHA256_DEFAULT="0c29bd02ee769a987cb99e2fa3476991423292b3c4ba45ba07889b5c83e88337"
-JMZTABM_DEFAULT_VERSION="1.0.8"
+JMZTABM_SHA256_DEFAULT="050c80a53efc77da68cdaf0414f4bc21abc9f29776f9f87fad34d0e4748c32dc"
+JMZTABM_DEFAULT_VERSION="1.0.9"
 JMZTABM_REPO="${JMZTABM_REPO:-lifs-tools/jmzTab-m}"
 JMZTABM_TAG="${JMZTABM_TAG:-dev-latest}"
 
@@ -78,7 +78,7 @@ require_java() {
 # Sets VALIDATOR to the command running the stable jmzTab-m CLI.
 setup_stable() {
   local jar="${CACHE_DIR}/jmztabm-cli-${JMZTABM_VERSION}.jar"
-  # jmzTab-m CLI 1.0.8 is compiled for Java 24.
+  # jmzTab-m CLI 1.0.9 is compiled for Java 24.
   require_java stable 24
   if [ ! -f "$jar" ] || $REFRESH; then
     $OFFLINE && die "${jar} is not cached; run without --offline."
