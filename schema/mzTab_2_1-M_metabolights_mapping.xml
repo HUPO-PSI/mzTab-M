@@ -36,8 +36,9 @@ Changelog:
       <CvTerm termAccession="MS:1000560" useTerm="false" termName="mass spectrometer file format" isRepeatable="false" allowChildren="true" cvIdentifierRef="MS"></CvTerm>
     </CvMappingRule> 
         
-    <CvMappingRule id="msrun_id_format_may" cvElementPath="/metadata/msRun/@idFormat" requirementLevel="MAY"  scopePath="/metadata/msRun" cvTermsCombinationLogic="AND">
+    <CvMappingRule id="msrun_id_format_may" cvElementPath="/metadata/msRun/@idFormat" requirementLevel="MAY"  scopePath="/metadata/msRun" cvTermsCombinationLogic="OR">
       <CvTerm termAccession="MS:1000767" useTerm="false" termName="native spectrum identifier format" isRepeatable="false" allowChildren="true" cvIdentifierRef="MS"></CvTerm>
+      <CvTerm termAccession="MS:1001530" useTerm="true" termName="mzML unique identifier" isRepeatable="false" allowChildren="false" cvIdentifierRef="MS"></CvTerm>
     </CvMappingRule> 
         
     <CvMappingRule id="msrun_fragmentation_method_may" cvElementPath="/metadata/msRun/@fragmentationMethod" requirementLevel="MAY"  scopePath="/metadata/msRun" cvTermsCombinationLogic="OR">
