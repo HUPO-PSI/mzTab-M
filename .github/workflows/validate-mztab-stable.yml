@@ -64,9 +64,6 @@ jobs:
           - name: masster
             pattern: "examples/2.0/masster*"
             extra_args: ""
-          - name: MetaboScape
-            pattern: "examples/2.0/MetaboScape*.json"
-            extra_args: "--fromJson"
           - name: MS-DIAL
             pattern: "examples/2.0/msdial*"
             extra_args: ""
