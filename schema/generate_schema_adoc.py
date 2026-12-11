@@ -425,6 +425,7 @@ def process_nested_object(
     meta_prop: dict,
     ref_def: dict,
     schema_defs: dict,
+    shared_def: bool = False,
 ):
     """Process a metadata field that expands to a complex indexed object.
 
@@ -432,6 +433,11 @@ def process_nested_object(
     the top-level entry (e.g., ``sample[n]`` for the sample name).  When no
     such property exists (e.g., Instrument, MsRun), no top-level entry is written
     and only sub-fields are emitted.
+
+    When ``shared_def`` is set, the object definition is used by several
+    Metadata fields (e.g. ``Uri`` for ``uri`` and ``external_study_uri``), so the
+    top-level entry keeps the Metadata field's own description instead of the
+    generic one of the shared value sub-field.
     """
     ref_name = ref_def.get('title', '')
     ref_props = ref_def.get('properties', {})
@@ -448,7 +454,7 @@ def process_nested_object(
         # The object-level `examples` on ref_def (multi-line MTD block) take priority over
         # any individual sub-property example because they show the complete picture.
         merged = dict(meta_prop)
-        if sub_prop.get('description'):
+        if sub_prop.get('description') and not (shared_def and meta_prop.get('description')):
             merged['description'] = sub_prop['description']
         if sub_prop.get('anyOf'):
             merged['anyOf'] = sub_prop['anyOf']
@@ -603,6 +609,10 @@ def write_mtd_section(lines: list, schema: dict):
         ('noindex',     'colunit-small_molecule_evidence'),
     ]
 
+    # Object definitions expanded for more than one Metadata field.
+    nested_defs = [e[2] for e in mtd_order if e[0] == 'nested']
+    shared_defs = {d for d in nested_defs if nested_defs.count(d) > 1}
+
     for entry in mtd_order:
         kind = entry[0]
         field_name = entry[1]
@@ -636,7 +646,10 @@ def write_mtd_section(lines: list, schema: dict):
         elif kind == 'nested':
             def_name = entry[2]
             if def_name in defs:
-                process_nested_object(lines, field_name, prop, defs[def_name], defs)
+                process_nested_object(
+                    lines, field_name, prop, defs[def_name], defs,
+                    shared_def=def_name in shared_defs,
+                )
             else:
                 write_field_entry(
                     lines, f'{field_name}[n]', prop, 'MTD', defs, prop_key=field_name,

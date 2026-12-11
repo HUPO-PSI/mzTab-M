@@ -71,11 +71,11 @@ MTD	assay[6]-ms_run_ref	ms_run[6]
 MTD	study_variable[1]	B6-fads2/J
 MTD	study_variable[1]-assay_refs	assay[1]|assay[2]|assay[3]
 MTD	study_variable[1]-description	Group: B6-fads2/J
-MTD	study_variable[1]-factors	[EFO, EFO:0001461, genotype, B6-fads2/J]
+MTD	study_variable[1]-factors	[EFO, EFO:0000513, genotype, B6-fads2/J]
 MTD	study_variable[2]	C57BL/6J
 MTD	study_variable[2]-assay_refs	assay[4]|assay[5]|assay[6]
 MTD	study_variable[2]-description	Group: C57BL/6J
-MTD	study_variable[2]-factors	[EFO, EFO:0001461, genotype, C57BL/6J]
+MTD	study_variable[2]-factors	[EFO, EFO:0000513, genotype, C57BL/6J]
 MTD	cv[1]-label	MS
 MTD	cv[1]-full_name	PSI-MS controlled vocabulary
 MTD	cv[1]-version	4.1.138

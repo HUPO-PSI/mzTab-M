@@ -344,7 +344,7 @@ MTD	contact[1]-orcid	0000-0002-1825-0097
 
 [cols="20,80",]
 |============================================================
-|*Description* |The URI pointing to the external resource.
+|*Description* |A URI pointing to the file's source data (e.g., a MetaboLights record).
 |*Type* |URI
 |*Mandatory* |False
 |*Example* a|
@@ -360,7 +360,7 @@ MTD	external_study_uri[1]	https://www.ebi.ac.uk/metabolights/MTBLS517/files/i_In
 
 [cols="20,80",]
 |============================================================
-|*Description* |The URI pointing to the external resource.
+|*Description* |A URI pointing to an external file with more details about the study design (e.g., an ISA-TAB file).
 |*Type* |URI
 |*Mandatory* |False
 |*Example* a|
@@ -1047,7 +1047,7 @@ MTD	protocol[1]-parameters	[, , solvent composition, methanol:water 8:2]\|[, , e
 |*Mandatory* |False
 |*Example* a|
 ----
-MTD	custom	[MS, MS:1000001, custom param, value]
+MTD	custom[1]	[, , MS operator, Florian]
 ----
 |============================================================
 
@@ -1734,14 +1734,14 @@ SMF	...	[M+2Na]2+	...
 
 [cols="20,80",]
 |============================================================
-|*Description* |If de-isotoping has not been performed, then the isotopomer quantified MUST be reported here e.g. “+1”, “+2”, “13C peak” using CV terms, otherwise (i.e. for approaches where SMF rows are de-isotoped features) this MUST be null.
+|*Description* |If de-isotoping has not been performed, then the isotopomer quantified MUST be reported here e.g. "+1", "+2", "13C peak" using CV terms, otherwise (i.e. for approaches where SMF rows are de-isotoped features) this MUST be null.
 |*Type* |Parameter
 |*Mandatory* |False
 |*Is Nullable:* |*TRUE*
 |*Example* a|
 ----
 SFH	...	isotopomer	...
-SMF	...	[MS,MS:1002957,”isotopomer MS peak”,”13C peak”]	...
+SMF	...	[MS, MS:1002957, isotopomer MS peak, 13C peak]	...
 ----
 |============================================================
 

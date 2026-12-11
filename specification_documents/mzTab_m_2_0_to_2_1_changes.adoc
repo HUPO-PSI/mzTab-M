@@ -684,7 +684,7 @@ NOTE: ⚠️ Changed fields: Description, Example
 
 | Description
 a| *A URI pointing to the file's source data (e.g., a  MetaboLights records).*
-a| *The URI pointing to the external resource.*
+a| *A URI pointing to the file's source data (e.g., a MetaboLights record).*
 
 | Type
 a| URI
@@ -708,15 +708,15 @@ MTD	external_study_uri[1]	https://www.ebi.ac.uk/metabolights/MTBLS517/files/i_In
 
 ==== `external_study_uri[1-n]`
 
-NOTE: ⚠️ Changed fields: Description, Example
+NOTE: ⚠️ Changed fields: Example
 
 [cols="15,~,~",options="header"]
 |===
 | Field | v2.0 | v2.1
 
 | Description
-a| *A URI pointing to an external file with more details about the study design (e.g., an ISA-TAB file).*
-a| *The URI pointing to the external resource.*
+a| A URI pointing to an external file with more details about the study design (e.g., an ISA-TAB file).
+a| A URI pointing to an external file with more details about the study design (e.g., an ISA-TAB file).
 
 | Type
 a| URI
@@ -1632,7 +1632,7 @@ a| ....
 MTD custom[1] [,,MS operator, Florian]
 ....
 a| ....
-MTD	custom	[MS, MS:1000001, custom param, value]
+MTD	custom[1]	[, , MS operator, Florian]
 ....
 
 |===
@@ -3449,15 +3449,15 @@ SMF	...	[M+2Na]2+	...
 
 ==== `isotopomer`
 
-NOTE: ⚠️ Changed fields: Mandatory, Example
+NOTE: ⚠️ Changed fields: Description, Mandatory, Example
 
 [cols="15,~,~",options="header"]
 |===
 | Field | v2.0 | v2.1
 
 | Description
-a| If de-isotoping has not been performed, then the isotopomer quantified MUST be reported here e.g. “+1”, “+2”, “13C peak” using CV terms, otherwise (i.e. for approaches where SMF rows are de-isotoped features) this MUST be null.
-a| If de-isotoping has not been performed, then the isotopomer quantified MUST be reported here e.g. “+1”, “+2”, “13C peak” using CV terms, otherwise (i.e. for approaches where SMF rows are de-isotoped features) this MUST be null.
+a| *If de-isotoping has not been performed, then the isotopomer quantified MUST be reported here e.g. “+1”, “+2”, “13C peak” using CV terms, otherwise (i.e. for approaches where SMF rows are de-isotoped features) this MUST be null.*
+a| *If de-isotoping has not been performed, then the isotopomer quantified MUST be reported here e.g. "+1", "+2", "13C peak" using CV terms, otherwise (i.e. for approaches where SMF rows are de-isotoped features) this MUST be null.*
 
 | Type
 a| Parameter
@@ -3474,7 +3474,7 @@ SMF 1 … [MS,MS:1002957,”isotopomer MS peak”,”13C peak”]…
 ....
 a| ....
 SFH	...	isotopomer	...
-SMF	...	[MS,MS:1002957,”isotopomer MS peak”,”13C peak”]	...
+SMF	...	[MS, MS:1002957, isotopomer MS peak, 13C peak]	...
 ....
 
 |===
