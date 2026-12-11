@@ -23,7 +23,11 @@ env:
 
 jobs:
   LoadCodeBase:
+    name: Download jmzTab-m CLI
     runs-on: ubuntu-latest
+    outputs:
+      # Shown in the names of the validation jobs.
+      version: ${{ env.JMZTABM_VERSION }}
     steps:
       - name: Download jmzTab-m CLI ${{ env.JMZTABM_VERSION }}
         run: |
@@ -77,7 +81,7 @@ jobs:
             pattern: "examples/2.0/*.json"
             extra_args: "--fromJson"
 
-    name: Validate ${{ matrix.name }} files
+    name: Validate ${{ matrix.name }} files with jmzTab-m ${{ needs.LoadCodeBase.outputs.version }} (mzTab-M 2.0)
     steps:
       - uses: actions/checkout@v4
 

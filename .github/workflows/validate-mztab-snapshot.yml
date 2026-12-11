@@ -22,7 +22,12 @@ env:
 
 jobs:
   LoadCodeBase:
+    name: Download jmzTab-m validator (dev-latest)
     runs-on: ubuntu-latest
+    outputs:
+      # Version from the dev-latest release notes, e.g. 2.1.0-SNAPSHOT; shown in
+      # the names of the validation jobs.
+      version: ${{ steps.version.outputs.version }}
 
     steps:
       - name: Download jmzTab-m validator (${{ env.JMZTABM_TAG }})
@@ -34,6 +39,7 @@ jobs:
           ls -lh jmztabm-validator
 
       - name: Record validator version
+        id: version
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -53,6 +59,8 @@ jobs:
             echo
             jq -r .body release.json | grep -E '^- (Version|Commit|Built):' || echo "Version information not found in the release notes."
           } | tee -a "$GITHUB_STEP_SUMMARY"
+          VERSION=$(jq -r .body release.json | sed -n 's/^- Version: `\(.*\)`$/\1/p' | head -n 1)
+          echo "version=${VERSION:-$JMZTABM_TAG}" >> "$GITHUB_OUTPUT"
 
       - name: Upload validator as artifact
         uses: actions/upload-artifact@v4
@@ -83,14 +91,14 @@ jobs:
           - name: allMZTAB
             pattern: "examples/2.1/*.mztab"
             extra_args: ""
-          - name: 2.0 mzTab (compatibility)
+          - name: examples/2.0 mzTab (compatibility)
             pattern: "examples/2.0/*.mz[Tt]ab"
             extra_args: ""
-          - name: 2.0 JSON (compatibility)
+          - name: examples/2.0 JSON (compatibility)
             pattern: "examples/2.0/*.json"
             extra_args: "--fromJson"
 
-    name: Validate ${{ matrix.name }} files
+    name: Validate ${{ matrix.name }} files with jmzTab-m ${{ needs.LoadCodeBase.outputs.version }} (mzTab-M 2.1)
     steps:
       - uses: actions/checkout@v4
 
