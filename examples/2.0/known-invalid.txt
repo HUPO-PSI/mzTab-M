@@ -5,5 +5,4 @@
 # them for 2.1 compatibility.
 #
 # Format: <path> <reason>. Remove a line as soon as the file validates.
-examples/2.0/masster_0.5.25_null.mztab SMF study variable columns, missing study_variable description, unprefixed database identifiers: https://github.com/HUPO-PSI/mzTab-M/issues/228
 examples/2.0/manual_null_MTBLS263.mztab charged chemical formulas, CHMO label on an NCIt accession: https://github.com/HUPO-PSI/mzTab-M/issues/229
