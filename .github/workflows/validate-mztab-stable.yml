@@ -1,4 +1,4 @@
-name: Validate v2.0.0 for stable code 
+name: Validate mzTab-M 2.0 examples (jmzTab-m stable)
 
 on:
   push:

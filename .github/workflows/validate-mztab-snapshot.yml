@@ -1,4 +1,4 @@
-name: Validate v2.1 (snapshot validator)
+name: Validate mzTab-M 2.1 examples (jmzTab-m dev-latest)
 
 on:
   push:
