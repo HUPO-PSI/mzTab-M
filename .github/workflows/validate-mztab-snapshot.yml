@@ -118,3 +118,29 @@ jobs:
           # Artifacts do not preserve file permissions.
           chmod +x jmztabm-validator
           .github/scripts/validate-examples.sh "${{ matrix.pattern }}" ${{ matrix.extra_args }}
+
+  # A check with a fixed name for the "Protect Main" ruleset to require. The
+  # validation job names above contain the matrix entry and the validator
+  # version, so they change with every matrix edit or validator bump.
+  Result:
+    name: mzTab-M 2.1 validation
+    needs: [LoadCodeBase, ValidateFiles]
+    # Runs also when a job it needs failed or was skipped, so that the check
+    # always reports; a cancelled run leaves it pending.
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check the results of the validation jobs
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+        run: |
+          # As the workflow does, let failing files pass this check: the
+          # dev-latest validator changes with every jmzTab-m push (see
+          # continue-on-error on ValidateFiles). The check fails only when the
+          # validator could not be downloaded or the validation jobs did not run.
+          echo "$NEEDS" | jq -r 'to_entries[] | "\(.key): \(.value.result)"'
+          if [ "$(echo "$NEEDS" | jq -r .LoadCodeBase.result)" != success ] ||
+             echo "$NEEDS" | jq -e '.ValidateFiles.result | IN("skipped", "cancelled")' > /dev/null; then
+            echo "::error title=Validation did not run::The validator could not be downloaded or the validation jobs did not run."
+            exit 1
+          fi
