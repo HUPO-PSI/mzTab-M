@@ -88,6 +88,9 @@ jobs:
           - name: xcms
             pattern: "examples/2.1/xcms*"
             extra_args: ""
+          - name: masster
+            pattern: "examples/2.1/masster*"
+            extra_args: ""
           - name: allMZTAB
             pattern: "examples/2.1/*.mztab"
             extra_args: ""
