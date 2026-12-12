@@ -26,14 +26,18 @@ env:
   # validated as well, to check that the 2.1 validator still accepts mzTab-M
   # 2.0 files (backward compatibility). A job runs only if a file its pattern
   # matches changed, or a file in VALIDATION_INPUTS (see the Changes job).
-  # skip_list names the files known not to validate yet.
+  # skip_list names the files known not to validate yet. tolerated lists the
+  # warning codes that the "mzTab-M 2.1 warnings" check does not count:
+  # Warn-2056, the M+S+F profile advisory ("tolerated but discouraged"), and in
+  # the compatibility jobs Warn-2072, which says that a 2.0 file is validated by
+  # the 2.1 rules, as these jobs mean to.
   VALIDATION_JOBS: >-
     [
-      {"name": "xcms", "pattern": "examples/2.1/xcms*", "extra_args": "", "skip_list": "examples/2.1/known-invalid.txt"},
-      {"name": "masster", "pattern": "examples/2.1/masster*", "extra_args": "", "skip_list": "examples/2.1/known-invalid.txt"},
-      {"name": "allMZTAB", "pattern": "examples/2.1/*.mztab", "extra_args": "", "skip_list": "examples/2.1/known-invalid.txt"},
-      {"name": "examples/2.0 mzTab (compatibility)", "pattern": "examples/2.0/*.mz[Tt]ab", "extra_args": "", "skip_list": "examples/2.0/known-invalid.txt"},
-      {"name": "examples/2.0 JSON (compatibility)", "pattern": "examples/2.0/*.json", "extra_args": "--fromJson", "skip_list": "examples/2.0/known-invalid.txt"}
+      {"name": "xcms", "pattern": "examples/2.1/xcms*", "extra_args": "", "skip_list": "examples/2.1/known-invalid.txt", "tolerated": "2056"},
+      {"name": "masster", "pattern": "examples/2.1/masster*", "extra_args": "", "skip_list": "examples/2.1/known-invalid.txt", "tolerated": "2056"},
+      {"name": "allMZTAB", "pattern": "examples/2.1/*.mztab", "extra_args": "", "skip_list": "examples/2.1/known-invalid.txt", "tolerated": "2056"},
+      {"name": "examples/2.0 mzTab (compatibility)", "pattern": "examples/2.0/*.mz[Tt]ab", "extra_args": "", "skip_list": "examples/2.0/known-invalid.txt", "tolerated": "2056 2072"},
+      {"name": "examples/2.0 JSON (compatibility)", "pattern": "examples/2.0/*.json", "extra_args": "--fromJson", "skip_list": "examples/2.0/known-invalid.txt", "tolerated": "2056 2072"}
     ]
   # Files that change how every example is validated: a change to one of them
   # runs all validation jobs.
@@ -121,10 +125,10 @@ jobs:
     runs-on: ubuntu-latest
     needs: [Changes, LoadCodeBase]
     if: needs.Changes.outputs.any == 'true'
-    # The dev-latest validator changes with every jmzTab-m push; do not let a
-    # validator regression fail the workflow. Failures still show up as
-    # annotations and in the job summary.
-    continue-on-error: true
+    # A file with errors fails its job, and with it the "mzTab-M 2.1
+    # validation" check. Warnings do not fail the job; the optional "mzTab-M 2.1
+    # warnings" check reports them. A file that cannot be fixed yet goes on the
+    # job's skip_list, with the reason.
     strategy:
       fail-fast: false
       # the jobs of VALIDATION_JOBS whose files changed
@@ -164,9 +168,11 @@ jobs:
           # The validator lists vocabulary releases with the GitHub API, which
           # allows 60 requests an hour without a token.
           GITHUB_TOKEN: ${{ github.token }}
-          # Profile advisories such as Warn-2056 (M+S+F without SME, "tolerated
-          # but discouraged") are reported as warnings, not failures.
+          # Only errors fail a file; warnings are annotated, and counted by the
+          # "mzTab-M 2.1 warnings" check, except the tolerated codes.
           FAIL_ON: error
+          TOLERATED_WARNINGS: ${{ matrix.tolerated }}
+          RESULTS_FILE: ${{ runner.temp }}/results-${{ strategy.job-index }}.tsv
           # Files known not to validate yet are skipped with a notice; see the list.
           SKIP_LIST: ${{ matrix.skip_list }}
         run: |
@@ -174,6 +180,15 @@ jobs:
           chmod +x jmztabm-validator
           # SEMANTIC_ARGS is split into words on purpose
           .github/scripts/validate-examples.sh "${{ matrix.pattern }}" ${{ matrix.extra_args }} $SEMANTIC_ARGS
+
+      - name: Upload the warning counts
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: validation-results-${{ strategy.job-index }}
+          path: ${{ runner.temp }}/results-${{ strategy.job-index }}.tsv
+          if-no-files-found: ignore
+          retention-days: 1
 
   # A check with a fixed name for the "Protect Main" ruleset to require. The
   # validation job names above contain the matrix entry and the validator
@@ -190,13 +205,11 @@ jobs:
         env:
           NEEDS: ${{ toJSON(needs) }}
         run: |
-          # As the workflow does, let failing files pass this check: the
-          # dev-latest validator changes with every jmzTab-m push (see
-          # continue-on-error on ValidateFiles). The check fails only when the
-          # jobs could not be selected, the validator could not be downloaded
-          # or the validation jobs did not run. The download and validation
-          # jobs are skipped when no example file they validate changed; that
-          # passes.
+          # Fails when a validated file has errors, or when the jobs could not
+          # be selected, the validator could not be downloaded or the
+          # validation jobs did not run. The download and validation jobs are
+          # skipped when no example file they validate changed; that passes.
+          # Warnings do not fail this check (see the Warnings job).
           echo "$NEEDS" | jq -r 'to_entries[] | "\(.key): \(.value.result)"'
           if [ "$(echo "$NEEDS" | jq -r .Changes.result)" != success ]; then
             echo "::error title=Validation did not run::The validation jobs could not be selected."
@@ -211,3 +224,51 @@ jobs:
             echo "::error title=Validation did not run::The validator could not be downloaded or the validation jobs did not run."
             exit 1
           fi
+          if [ "$(echo "$NEEDS" | jq -r .ValidateFiles.result)" != success ]; then
+            echo "::error title=Validation failed::At least one example file has errors; see the failed validation jobs. A file that cannot be fixed yet goes in examples/2.1/known-invalid.txt or examples/2.0/known-invalid.txt, with the reason."
+            exit 1
+          fi
+
+  # Not required by the "Protect Main" ruleset: when it fails, a pull request
+  # is still mergeable, but marked as unstable ("Some checks were not
+  # successful"), so that new warnings are seen early.
+  Warnings:
+    name: mzTab-M 2.1 warnings
+    needs: [Changes, ValidateFiles]
+    if: ${{ !cancelled() && needs.Changes.outputs.any == 'true' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download the warning counts
+        # none when every validation job failed before validating
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          pattern: validation-results-*
+          path: results
+          merge-multiple: true
+
+      - name: Check the warnings of the validated files
+        run: |
+          # A file matched by several jobs (xcms and allMZTAB) is listed once.
+          cat results/*.tsv 2>/dev/null | sort -u > results.tsv
+          if [ ! -s results.tsv ]; then
+            echo "No validation results; see the mzTab-M 2.1 validation check."
+            exit 0
+          fi
+          FILES=$(awk -F'\t' '$4 > 0 { n++ } END { print n + 0 }' results.tsv)
+          TOTAL=$(awk -F'\t' '{ s += $4 } END { print s + 0 }' results.tsv)
+          {
+            echo "### Warnings of the mzTab-M 2.1 validation"
+            echo
+            echo "| File | Warnings | Counted | Codes |"
+            echo "|------|---------:|--------:|-------|"
+            awk -F'\t' '{ printf "| `%s` | %s | %s | %s |\n", $1, $3, $4, $5 }' results.tsv
+            echo
+            echo "Warn-2056 (M+S+F advisory) and, for the 2.0 compatibility jobs, Warn-2072 (2.0 file validated by the 2.1 rules) are not counted."
+          } >> "$GITHUB_STEP_SUMMARY"
+          if [ "$TOTAL" -gt 0 ]; then
+            awk -F'\t' '$4 > 0 { printf "%s: %s warnings: %s\n", $1, $4, $5 }' results.tsv
+            echo "::warning title=Validation warnings::${TOTAL} warnings in ${FILES} file(s); see the job summary and the annotations of the validation jobs. This check is optional: the pull request stays mergeable."
+            exit 1
+          fi
+          echo "No warnings."
