@@ -4,4 +4,3 @@
 # explicitly, a file is still validated (./validate.sh <file>).
 #
 # Format: <path> <reason>. Remove a line as soon as the file validates.
-examples/2.1/masster+tima_0.16.11+2.13.0.9000_MTBLS39_v2.1.mztab TIMA terms: the TIMA vocabulary has no OBO or OWL release to check them against (Error-3017); use user parameters or publish one
