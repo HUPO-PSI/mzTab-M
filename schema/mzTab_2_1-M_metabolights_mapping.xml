@@ -11,6 +11,9 @@ Special considerations: a rule with AND as cvTermsCombinationLogic can have at m
 Alternative term roots should eithera be expressed as OR (for choose any, even from the expanded term roots when allowChildren = true) or XOR to require EXACTLY one of the term roots' children to be present.
 
 Changelog:
+ - December 12th, 2026 - sample_processing_may: COB:0000110 (OBI), CHMO extraction and separation method, and OBI:0000094 (MSIO)
+   only as a transitional root, as OBI:0000094 is obsolete (#242); ms_level_must accepts MS:1000511 itself, as in the SME example;
+   the terms of the [1-n] list fields species, tissue, cell_type, disease and analyzer are repeatable
  - December 12th, 2026 - Fixed the scope paths of sample_processing_may, study_variable_*_may and ms_level_must, and the
    accession of "search type" (MS:1001080) in identification_method_must
  - September 10th, 2020 - Added CHMO ontology for chemistry related terms, e.g. chromatography, modified sample_processing_may
@@ -29,6 +32,7 @@ Changelog:
     <CvReference cvName="MSIO" cvIdentifier="MSIO"/>
     <CvReference cvName="CHEBI" cvIdentifier="CHEBI"/>
     <CvReference cvName="CHMO" cvIdentifier="CHMO"/>
+    <CvReference cvName="OBI" cvIdentifier="OBI"/>
   </CvReferenceList>
 
   <CvMappingRuleList>
@@ -58,8 +62,11 @@ Changelog:
         
     <!-- sample processing -->
     <CvMappingRule id="sample_processing_may" cvElementPath="/metadata/sampleProcessing/@sampleProcessing" requirementLevel="MAY"  scopePath="/metadata/sampleProcessing" cvTermsCombinationLogic="OR">
+      <CvTerm termAccession="COB:0000110" useTerm="false" termName="material processing" isRepeatable="true" allowChildren="true" cvIdentifierRef="OBI"></CvTerm>
+      <CvTerm termAccession="CHMO:0001577" useTerm="false" termName="extraction" isRepeatable="true" allowChildren="true" cvIdentifierRef="CHMO"></CvTerm>
+      <CvTerm termAccession="CHMO:0000999" useTerm="false" termName="separation method" isRepeatable="true" allowChildren="true" cvIdentifierRef="CHMO"></CvTerm>
+      <!-- transitional: OBI:0000094 is obsolete in OBI (replaced by COB:0000110), but MSIO's processing terms still descend from it -->
       <CvTerm termAccession="OBI:0000094" useTerm="false" termName="material processing" isRepeatable="true" allowChildren="true" cvIdentifierRef="MSIO"></CvTerm>
-      <CvTerm termAccession="OBI:0000094" useTerm="false" termName="material processing" isRepeatable="true" allowChildren="true" cvIdentifierRef="CHMO"></CvTerm>
     </CvMappingRule> 
         
     <!-- instrument -->
@@ -72,7 +79,7 @@ Changelog:
     </CvMappingRule>
         
     <CvMappingRule id="instrument_analyzer_may" cvElementPath="/metadata/instrument/@analyzer" requirementLevel="MAY"  scopePath="/metadata/instrument" cvTermsCombinationLogic="AND">
-      <CvTerm termAccession="MS:1000451" useTerm="false" termName="mass analyzer" isRepeatable="false" allowChildren="true" cvIdentifierRef="MS"></CvTerm>
+      <CvTerm termAccession="MS:1000451" useTerm="false" termName="mass analyzer" isRepeatable="true" allowChildren="true" cvIdentifierRef="MS"></CvTerm>
     </CvMappingRule>
         
     <CvMappingRule id="instrument_detector_may" cvElementPath="/metadata/instrument/@detector" requirementLevel="MAY"  scopePath="/metadata/instrument" cvTermsCombinationLogic="AND">
@@ -94,22 +101,22 @@ Changelog:
         
     <!-- sample -->
     <CvMappingRule id="sample_species_may" cvElementPath="/metadata/sample/@species" requirementLevel="MAY"  scopePath="/metadata/sample" cvTermsCombinationLogic="OR">
-      <CvTerm termAccession="PRIDE:0000033" useTerm="false" termName="NEWT" isRepeatable="false" allowChildren="true" cvIdentifierRef="PRIDE"></CvTerm>
-      <CvTerm termAccession="NCBITAXON:1" useTerm="false" termName="root" isRepeatable="false" allowChildren="true" cvIdentifierRef="NCBITAXON"></CvTerm>
+      <CvTerm termAccession="PRIDE:0000033" useTerm="false" termName="NEWT" isRepeatable="true" allowChildren="true" cvIdentifierRef="PRIDE"></CvTerm>
+      <CvTerm termAccession="NCBITAXON:1" useTerm="false" termName="root" isRepeatable="true" allowChildren="true" cvIdentifierRef="NCBITAXON"></CvTerm>
     </CvMappingRule>
         
     <CvMappingRule id="sample_tissue_may" cvElementPath="/metadata/sample/@tissue" requirementLevel="MAY"  scopePath="/metadata/sample" cvTermsCombinationLogic="OR">
-      <CvTerm termAccession="BTO:0000000" useTerm="false" termName="tissues, cell types and enzyme sources" isRepeatable="false" allowChildren="true" cvIdentifierRef="BTO"></CvTerm>
-      <CvTerm termAccession="PRIDE:0000442" useTerm="false" termName="Tissue not applicable to dataset" isRepeatable="false" allowChildren="true" cvIdentifierRef="PRIDE"></CvTerm>
+      <CvTerm termAccession="BTO:0000000" useTerm="false" termName="tissues, cell types and enzyme sources" isRepeatable="true" allowChildren="true" cvIdentifierRef="BTO"></CvTerm>
+      <CvTerm termAccession="PRIDE:0000442" useTerm="false" termName="Tissue not applicable to dataset" isRepeatable="true" allowChildren="true" cvIdentifierRef="PRIDE"></CvTerm>
     </CvMappingRule>
         
     <CvMappingRule id="sample_cell_type_may" cvElementPath="/metadata/sample/@cellType" requirementLevel="MAY"  scopePath="/metadata/sample" cvTermsCombinationLogic="AND">
-      <CvTerm termAccession="CL:0000000" useTerm="false" termName="cell" isRepeatable="false" allowChildren="true" cvIdentifierRef="CL"></CvTerm>
+      <CvTerm termAccession="CL:0000000" useTerm="false" termName="cell" isRepeatable="true" allowChildren="true" cvIdentifierRef="CL"></CvTerm>
     </CvMappingRule>
         
     <CvMappingRule id="sample_disease_may" cvElementPath="/metadata/sample/@disease" requirementLevel="MAY"  scopePath="/metadata/sample" cvTermsCombinationLogic="OR">
-      <CvTerm termAccession="DOID:4" useTerm="false" termName="disease" isRepeatable="false" allowChildren="true" cvIdentifierRef="DOID"></CvTerm>
-      <CvTerm termAccession="PRIDE:0000018" useTerm="true" termName="Disease free" isRepeatable="false" allowChildren="true" cvIdentifierRef="PRIDE"></CvTerm>
+      <CvTerm termAccession="DOID:4" useTerm="false" termName="disease" isRepeatable="true" allowChildren="true" cvIdentifierRef="DOID"></CvTerm>
+      <CvTerm termAccession="PRIDE:0000018" useTerm="true" termName="Disease free" isRepeatable="true" allowChildren="true" cvIdentifierRef="PRIDE"></CvTerm>
     </CvMappingRule>
         
     <!-- database -->
@@ -171,7 +178,7 @@ Changelog:
         
     <!-- ms level -->
     <CvMappingRule id="ms_level_must" cvElementPath="/smallMoleculeEvidence/@msLevel" requirementLevel="MUST"  scopePath="/smallMoleculeEvidence" cvTermsCombinationLogic="AND">
-      <CvTerm termAccession="MS:1000511" useTerm="false" termName="ms level" isRepeatable="false" allowChildren="true" cvIdentifierRef="MS"></CvTerm>
+      <CvTerm termAccession="MS:1000511" useTerm="true" termName="ms level" isRepeatable="false" allowChildren="true" cvIdentifierRef="MS"></CvTerm>
     </CvMappingRule>
         
     <!-- identification method -->
