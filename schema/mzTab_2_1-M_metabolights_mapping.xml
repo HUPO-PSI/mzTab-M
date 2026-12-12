@@ -11,6 +11,8 @@ Special considerations: a rule with AND as cvTermsCombinationLogic can have at m
 Alternative term roots should eithera be expressed as OR (for choose any, even from the expanded term roots when allowChildren = true) or XOR to require EXACTLY one of the term roots' children to be present.
 
 Changelog:
+ - December 12th, 2026 - Fixed the scope paths of sample_processing_may, study_variable_*_may and ms_level_must, and the
+   accession of "search type" (MS:1001080) in identification_method_must
  - September 10th, 2020 - Added CHMO ontology for chemistry related terms, e.g. chromatography, modified sample_processing_may
  - March 28th, 2019 - Initial Version
 -->
@@ -55,7 +57,7 @@ Changelog:
     </CvMappingRule> 
         
     <!-- sample processing -->
-    <CvMappingRule id="sample_processing_may" cvElementPath="/metadata/sampleProcessing/@sampleProcessing" requirementLevel="MAY"  scopePath="/metadata/sampleprocessing" cvTermsCombinationLogic="OR">
+    <CvMappingRule id="sample_processing_may" cvElementPath="/metadata/sampleProcessing/@sampleProcessing" requirementLevel="MAY"  scopePath="/metadata/sampleProcessing" cvTermsCombinationLogic="OR">
       <CvTerm termAccession="OBI:0000094" useTerm="false" termName="material processing" isRepeatable="true" allowChildren="true" cvIdentifierRef="MSIO"></CvTerm>
       <CvTerm termAccession="OBI:0000094" useTerm="false" termName="material processing" isRepeatable="true" allowChildren="true" cvIdentifierRef="CHMO"></CvTerm>
     </CvMappingRule> 
@@ -118,11 +120,11 @@ Changelog:
     </CvMappingRule>
         
     <!-- study variable -->
-    <CvMappingRule id="study_variable_average_function_may" cvElementPath="/metadata/studyVariable/@averageFunction" requirementLevel="MAY"  scopePath="/metadata/studyvariable" cvTermsCombinationLogic="AND">
+    <CvMappingRule id="study_variable_average_function_may" cvElementPath="/metadata/studyVariable/@averageFunction" requirementLevel="MAY"  scopePath="/metadata/studyVariable" cvTermsCombinationLogic="AND">
       <CvTerm termAccession="MS:1002882" useTerm="false" termName="study variable average function" isRepeatable="false" allowChildren="true" cvIdentifierRef="MS"></CvTerm>
     </CvMappingRule>
         
-    <CvMappingRule id="study_variable_variation_function_may" cvElementPath="/metadata/studyVariable/@variationFunction" requirementLevel="MAY"  scopePath="/metadata/studyvariable" cvTermsCombinationLogic="AND">
+    <CvMappingRule id="study_variable_variation_function_may" cvElementPath="/metadata/studyVariable/@variationFunction" requirementLevel="MAY"  scopePath="/metadata/studyVariable" cvTermsCombinationLogic="AND">
       <CvTerm termAccession="MS:1002884" useTerm="false" termName="study variable variation function" isRepeatable="false" allowChildren="true" cvIdentifierRef="MS"></CvTerm>
     </CvMappingRule>
         
@@ -168,14 +170,14 @@ Changelog:
     </CvMappingRule>
         
     <!-- ms level -->
-    <CvMappingRule id="ms_level_must" cvElementPath="/smallMoleculeEvidence/@msLevel" requirementLevel="MUST"  scopePath="/smallMoleculeSummary" cvTermsCombinationLogic="AND">
+    <CvMappingRule id="ms_level_must" cvElementPath="/smallMoleculeEvidence/@msLevel" requirementLevel="MUST"  scopePath="/smallMoleculeEvidence" cvTermsCombinationLogic="AND">
       <CvTerm termAccession="MS:1000511" useTerm="false" termName="ms level" isRepeatable="false" allowChildren="true" cvIdentifierRef="MS"></CvTerm>
     </CvMappingRule>
         
     <!-- identification method -->
     <CvMappingRule id="identification_method_must" cvElementPath="/smallMoleculeEvidence/@identificationMethod" requirementLevel="MUST"  scopePath="/smallMoleculeEvidence" cvTermsCombinationLogic="XOR">
       <CvTerm termAccession="MS:1001058" useTerm="true" termName="quality estimation by manual validation" isRepeatable="false" allowChildren="false" cvIdentifierRef="MS"></CvTerm>
-      <CvTerm termAccession="MS:1001060" useTerm="false" termName="search type" isRepeatable="false" allowChildren="true" cvIdentifierRef="MS"></CvTerm>
+      <CvTerm termAccession="MS:1001080" useTerm="false" termName="search type" isRepeatable="false" allowChildren="true" cvIdentifierRef="MS"></CvTerm>
     </CvMappingRule>
         
     <!-- TODO: isotopomer -->
