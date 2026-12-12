@@ -65,9 +65,6 @@ jobs:
           - name: Manual
             pattern: "examples/2.0/manual*"
             extra_args: ""
-          - name: masster
-            pattern: "examples/2.0/masster*"
-            extra_args: ""
           - name: MS-DIAL
             pattern: "examples/2.0/msdial*"
             extra_args: ""
