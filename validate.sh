@@ -4,12 +4,15 @@
 # is shared with CI via .github/scripts/validate-examples.sh.
 #
 #   stable    released jmzTab-m CLI jar from the lifs-tools Maven repository (needs Java),
-#             mzTab-M 2.0; warnings fail a file.
+#             mzTab-M 2.0; warnings fail a file. Semantic validation uses the
+#             CLI's built-in 2.0 mapping and looks terms up in OLS.
 #   snapshot  jmzTab-m 'dev-latest' pre-release (2.1.0-SNAPSHOT) native binary,
 #             mzTab-M 2.1; only errors fail a file. Falls back to the CLI jar
-#             (needs Java) on platforms without a native binary.
+#             (needs Java) on platforms without a native binary. Semantic
+#             validation uses schema/mzTab_2_1-M_mapping.xml and the vocabulary
+#             releases the files declare.
 #
-# Validators are cached in build/validator/.
+# Validators are cached in build/validator/, vocabulary releases in build/cv/.
 set -uo pipefail
 
 JMZTABM_VERSION="${JMZTABM_VERSION:-1.0.9}"
@@ -21,6 +24,8 @@ JMZTABM_TAG="${JMZTABM_TAG:-dev-latest}"
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 CACHE_DIR="${ROOT}/build/validator"
+CV_CACHE="${JMZTABM_CV_CACHE:-${ROOT}/build/cv}"
+MAPPING_FILE="${ROOT}/schema/mzTab_2_1-M_mapping.xml"
 VALIDATE="${ROOT}/.github/scripts/validate-examples.sh"
 
 usage() {
@@ -41,13 +46,23 @@ Options:
   -f, --fail-on warn|error
                        Fail a file on warnings or only on errors
                        (default: warn for stable, error for snapshot, as in CI).
+      --no-semantic    Check the structure and syntax only, without the
+                       semantic (controlled vocabulary) validation CI runs.
       --refresh        Re-download the validators even if cached.
-      --offline        Only use cached validators, never download.
+      --offline        Only use cached validators, never download. The
+                       snapshot validator then looks terms up in the cached
+                       vocabulary releases only; the stable one still needs
+                       OLS for semantic validation (use --no-semantic).
   -h, --help           Show this help.
 
 Environment:
   JMZTABM_VERSION      Stable jmzTab-m CLI version (default: ${JMZTABM_VERSION}).
   JMZTABM_TAG          jmzTab-m release tag for snapshot (default: ${JMZTABM_TAG}).
+  JMZTABM_CV_CACHE     Vocabulary cache of the snapshot validator
+                       (default: build/cv/). Some releases are hundreds of MB.
+  GITHUB_TOKEN         Optional; the snapshot validator lists vocabulary
+                       releases with the GitHub API, which allows 60 requests
+                       an hour without a token.
 EOF
 }
 
@@ -164,11 +179,25 @@ run() {
   echo "################################################################################"
   if [ "$name" = "stable" ]; then validator="$STABLE_VALIDATOR"; else validator="$SNAPSHOT_VALIDATOR"; fi
   # As in CI, the M+S+F profile advisory (Warn-2056) never fails a file.
-  # As in validate-mztab-stable.yml, the stable validator skips the 2.0 examples
-  # known not to validate yet, unless a file is named explicitly.
+  # As in the workflows, the examples known not to validate yet are skipped,
+  # unless a file is named explicitly.
   local skip_list=""
-  [ "$name" = "stable" ] && skip_list="${ROOT}/examples/2.0/known-invalid.txt"
-  if ! VALIDATOR="$validator" FAIL_ON="$fail_on" TOLERATED_WARNINGS="2056" SKIP_LIST="$skip_list" "$VALIDATE" "$pattern" "$@"; then
+  case "$pattern" in
+    examples/2.0/*) skip_list="${ROOT}/examples/2.0/known-invalid.txt" ;;
+    examples/2.1/*) skip_list="${ROOT}/examples/2.1/known-invalid.txt" ;;
+  esac
+  # The semantic validation of the workflows.
+  local semantic=()
+  if $SEMANTIC && [ "$name" = "stable" ]; then
+    semantic=(-s)
+  elif $SEMANTIC; then
+    # --cvForce: a declared vocabulary release that cannot be had is a warning,
+    # and the nearest newer or the latest release is used instead.
+    semantic=(-s "$MAPPING_FILE" --cvCache "$CV_CACHE" --cvForce)
+    $OFFLINE && semantic+=(--cvOffline)
+  fi
+  if ! VALIDATOR="$validator" FAIL_ON="$fail_on" TOLERATED_WARNINGS="2056" SKIP_LIST="$skip_list" \
+      "$VALIDATE" "$pattern" "$@" ${semantic[@]+"${semantic[@]}"}; then
     FAILED+=("${name}: ${pattern}")
   fi
 }
@@ -177,11 +206,13 @@ VALIDATOR_OPT=""
 FAIL_ON_OPT=""
 REFRESH=false
 OFFLINE=false
+SEMANTIC=true
 FILES=()
 while [ $# -gt 0 ]; do
   case "$1" in
     -v | --validator) VALIDATOR_OPT="${2:-}"; shift ;;
     -f | --fail-on)   FAIL_ON_OPT="${2:-}"; shift ;;
+    --no-semantic)    SEMANTIC=false ;;
     --refresh)        REFRESH=true ;;
     --offline)        OFFLINE=true ;;
     -h | --help)      usage; exit 0 ;;

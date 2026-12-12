@@ -1,8 +1,8 @@
-# Example files in examples/2.0/ that are known not to validate with the stable
-# jmzTab-m CLI yet. validate-mztab-stable.yml and validate.sh skip them, with a
-# notice, when they validate a glob pattern; named explicitly, a file is still
-# validated (./validate.sh -v stable <file>). The snapshot workflow still checks
-# them for 2.1 compatibility.
+# Example files in examples/2.0/ that are known not to validate yet (structure,
+# syntax or controlled vocabulary). Both workflows (validate-mztab-stable.yml,
+# and validate-mztab-snapshot.yml for 2.1 compatibility) and validate.sh skip
+# them, with a notice, when they validate a glob pattern; named explicitly, a
+# file is still validated (./validate.sh -v stable <file>).
 #
 # Format: <path> <reason>. Remove a line as soon as the file validates.
 examples/2.0/manual_null_MTBLS263.mztab charged chemical formulas, CHMO label on an NCIt accession: https://github.com/HUPO-PSI/mzTab-M/issues/229
