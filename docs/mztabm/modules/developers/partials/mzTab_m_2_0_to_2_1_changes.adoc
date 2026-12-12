@@ -1098,7 +1098,7 @@ NOTE: ⚠️ Changed fields: Description, Example
 
 | Description
 a| *Parameter specifying the id format used in the external data file. If ms_run[1-n]-id_format is present, ms_run[1-n]-format SHOULD also be present.*
-a| *The format of the IDs in the MS run file.*
+a| *The format of the IDs in the MS run file. Table 1 of the specification gives the id format for each file format, e.g. [MS, MS:1000776, scan number only nativeID format, ] for Andi-MS (netCDF) files.*
 
 | Type
 a| Parameter
