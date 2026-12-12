@@ -7,10 +7,12 @@ against the matching jmzTab-m validator in CI:
 
 - **`2.0/`** — files that conform to mzTab-M **2.0.0**. Validated by
   [`validate-mztab-stable.yml`](../.github/workflows/validate-mztab-stable.yml)
-  with the released jmzTab-m CLI **1.0.9**. These must validate cleanly. Files
-  that are known not to validate yet are listed, with the issue or pull request
-  that fixes them, in [`2.0/known-invalid.txt`](2.0/known-invalid.txt); the
-  stable checks skip them with a notice.
+  with the released jmzTab-m CLI **1.0.9**, structurally and semantically
+  (controlled vocabulary terms, with the CLI's built-in 2.0 mapping file).
+  These must validate cleanly. Files that are known not to validate yet are
+  listed, with the issue or pull request that fixes them, in
+  [`2.0/known-invalid.txt`](2.0/known-invalid.txt); the checks skip them with
+  a notice.
   `validate-mztab-snapshot.yml` additionally validates them with the 2.1
   validator, to check backward compatibility. Failures there are reported but
   do not fail the workflow.
@@ -19,9 +21,21 @@ against the matching jmzTab-m validator in CI:
   [`validate-mztab-snapshot.yml`](../.github/workflows/validate-mztab-snapshot.yml)
   with the native jmzTab-m validator from the
   [`dev-latest`](https://github.com/lifs-tools/jmzTab-m/releases/tag/dev-latest)
-  pre-release (currently **2.1.0-SNAPSHOT**). Validation errors fail a file;
-  warnings (e.g. `Warn-2056` for the tolerated `M+S+F` profile) are reported as
-  annotations only.
+  pre-release (currently **2.1.0-SNAPSHOT**), structurally and semantically
+  with [`schema/mzTab_2_1-M_mapping.xml`](../schema/mzTab_2_1-M_mapping.xml).
+  Terms are looked up in the vocabulary releases a file declares
+  (`cv[n]-version`); a release that cannot be downloaded is a warning, and the
+  nearest newer or the latest release is used instead. Validation errors fail
+  a file; warnings (e.g. `Warn-2056` for the tolerated `M+S+F` profile) are
+  reported as annotations only. Files known not to validate yet are listed in
+  [`2.1/known-invalid.txt`](2.1/known-invalid.txt).
+
+Each workflow validates only what a change touches: a validation job runs when
+one of the example files it validates changes, and all of them run when the
+workflow, the validation scripts, a `known-invalid.txt` list or (for 2.1) the
+mapping file changes, as well as on manual and release runs. When nothing
+relevant changed, the jobs are skipped and the required checks
+(`mzTab-M 2.0 validation`, `mzTab-M 2.1 validation`) pass.
 
 - **`2.1/pending-validator/`** — valid mzTab-M 2.1 files that use features the
   jmzTab-m validator does not support yet. They are not validated in CI and move
@@ -33,7 +47,9 @@ that still validates under 2.0.0 stays in `2.0/`.
 ### Validating locally
 
 [`validate.sh`](../validate.sh) in the repository root downloads the same
-validators as CI (cached in `build/validator/`) and applies the same rules:
+validators as CI (cached in `build/validator/`) and applies the same rules,
+including the semantic validation (vocabulary releases are cached in
+`build/cv/`; some are hundreds of MB, `--no-semantic` skips it):
 
 ```bash
 ./validate.sh                                 # all examples, stable + snapshot, like CI

@@ -20,10 +20,56 @@ env:
   # jmzTab-m CLI 1.0.9 is compiled for Java 24 (class file version 68); 25 is the current LTS.
   JAVA_VERSION: '25'
   JAVA_DISTRIBUTION: 'temurin'
+  # The validation jobs, one per entry. Only mzTab-M 2.0.0-conformant example
+  # files live under examples/2.0/; they are validated with the released
+  # (stable) jmzTab-m CLI. Files that require 2.1 features live under
+  # examples/2.1/ and are validated by validate-mztab-snapshot.yml. A job runs
+  # only if a file its pattern matches changed, or a file in
+  # VALIDATION_INPUTS (see the Changes job).
+  VALIDATION_JOBS: >-
+    [
+      {"name": "LDA", "pattern": "examples/2.0/LDA*", "extra_args": ""},
+      {"name": "lipidcompass", "pattern": "examples/2.0/lipidcompass*", "extra_args": ""},
+      {"name": "Manual", "pattern": "examples/2.0/manual*", "extra_args": ""},
+      {"name": "MS-DIAL", "pattern": "examples/2.0/msdial*", "extra_args": ""},
+      {"name": "progenesis", "pattern": "examples/2.0/progenesis*.json", "extra_args": "--fromJson"},
+      {"name": "allMZTAB", "pattern": "examples/2.0/*.mztab", "extra_args": ""},
+      {"name": "allJSON", "pattern": "examples/2.0/*.json", "extra_args": "--fromJson"}
+    ]
+  # Files that change how every example is validated: a change to one of them
+  # runs all validation jobs.
+  VALIDATION_INPUTS: >-
+    .github/workflows/validate-mztab-stable.yml
+    .github/scripts/validate-examples.sh
+    .github/scripts/select-validation-jobs.sh
+    examples/2.0/known-invalid.txt
 
 jobs:
+  Changes:
+    name: Select the validation jobs
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.select.outputs.matrix }}
+      any: ${{ steps.select.outputs.any }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # the base of the pull request or push must be there to compare with
+          fetch-depth: 0
+
+      - name: Select the jobs whose example files changed
+        id: select
+        env:
+          MATRIX: ${{ env.VALIDATION_JOBS }}
+          ALWAYS: ${{ env.VALIDATION_INPUTS }}
+          # Empty for workflow_dispatch and workflow_call (the release): all jobs run.
+          BASE: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event_name == 'push' && github.event.before || '' }}
+        run: .github/scripts/select-validation-jobs.sh
+
   LoadCodeBase:
     name: Download jmzTab-m CLI
+    needs: Changes
+    if: needs.Changes.outputs.any == 'true'
     runs-on: ubuntu-latest
     outputs:
       # Shown in the names of the validation jobs.
@@ -47,36 +93,12 @@ jobs:
 
   ValidateFiles:
     runs-on: ubuntu-latest
-    needs: LoadCodeBase
+    needs: [Changes, LoadCodeBase]
+    if: needs.Changes.outputs.any == 'true'
     strategy:
       fail-fast: false
-      matrix:
-        # Only mzTab-M 2.0.0-conformant example files live under examples/2.0/.
-        # They are validated with the released (stable) jmzTab-m CLI 1.0.9.
-        # Files that require 2.1 features live under examples/2.1/ and are
-        # validated by validate-mztab-snapshot.yml instead.
-        include:
-          - name: LDA
-            pattern: "examples/2.0/LDA*"
-            extra_args: ""
-          - name: lipidcompass
-            pattern: "examples/2.0/lipidcompass*"
-            extra_args: ""
-          - name: Manual
-            pattern: "examples/2.0/manual*"
-            extra_args: ""
-          - name: MS-DIAL
-            pattern: "examples/2.0/msdial*"
-            extra_args: ""
-          - name: progenesis
-            pattern: "examples/2.0/progenesis*.json"
-            extra_args: "--fromJson"
-          - name: allMZTAB
-            pattern: "examples/2.0/*.mztab"
-            extra_args: ""
-          - name: allJSON
-            pattern: "examples/2.0/*.json"
-            extra_args: "--fromJson"
+      # the jobs of VALIDATION_JOBS whose files changed
+      matrix: ${{ fromJSON(needs.Changes.outputs.matrix) }}
 
     name: Validate ${{ matrix.name }} files with jmzTab-m ${{ needs.LoadCodeBase.outputs.version }} (mzTab-M 2.0)
     steps:
@@ -97,6 +119,9 @@ jobs:
       - name: Validate ${{ matrix.name }} files
         env:
           VALIDATOR: java -jar jmztabm-cli-${{ env.JMZTABM_VERSION }}.jar
+          # Semantic validation with the mapping file built into the CLI (the
+          # 2.0 rules); jmzTab-m 1.0.x looks terms up in OLS.
+          SEMANTIC_ARGS: -s
           # 2.0 examples must validate cleanly: warnings fail the file, except
           # the M+S+F profile advisory (Warn-2056), which the specification
           # tolerates and which jmzTab-m 1.0.9 reports.
@@ -104,14 +129,15 @@ jobs:
           TOLERATED_WARNINGS: '2056'
           # Files known not to validate yet are skipped with a notice; see the list.
           SKIP_LIST: examples/2.0/known-invalid.txt
-        run: .github/scripts/validate-examples.sh "${{ matrix.pattern }}" ${{ matrix.extra_args }}
+        # SEMANTIC_ARGS is split into words on purpose
+        run: .github/scripts/validate-examples.sh "${{ matrix.pattern }}" ${{ matrix.extra_args }} $SEMANTIC_ARGS
 
   # A check with a fixed name for the "Protect Main" ruleset to require. The
   # validation job names above contain the matrix entry and the validator
   # version, so they change with every matrix edit or validator bump.
   Result:
     name: mzTab-M 2.0 validation
-    needs: [LoadCodeBase, ValidateFiles]
+    needs: [Changes, LoadCodeBase, ValidateFiles]
     # Runs also when a job it needs failed or was skipped, so that the check
     # always reports; a cancelled run leaves it pending.
     if: ${{ !cancelled() }}
@@ -122,7 +148,16 @@ jobs:
           NEEDS: ${{ toJSON(needs) }}
         run: |
           echo "$NEEDS" | jq -r 'to_entries[] | "\(.key): \(.value.result)"'
-          if echo "$NEEDS" | jq -e 'any(.[]; .result != "success")' > /dev/null; then
-            echo "::error title=Validation failed::At least one job this check depends on did not succeed."
+          # The download and validation jobs are skipped when no example file
+          # they validate changed; that passes. Any failure fails the check.
+          if echo "$NEEDS" | jq -e 'any(.[]; .result == "failure" or .result == "cancelled")' > /dev/null; then
+            echo "::error title=Validation failed::At least one job this check depends on failed."
             exit 1
+          fi
+          if [ "$(echo "$NEEDS" | jq -r .Changes.result)" != success ]; then
+            echo "::error title=Validation did not run::The validation jobs could not be selected."
+            exit 1
+          fi
+          if [ "$(echo "$NEEDS" | jq -r .Changes.outputs.any)" != true ]; then
+            echo "No example file validated by this workflow changed; nothing to validate."
           fi
