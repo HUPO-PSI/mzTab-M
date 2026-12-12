@@ -500,7 +500,7 @@ MTD	sample[1]-custom[1]	Sample preparation batch A
 Specification of ms_run.
 location: Location of the external data file e.g. raw files on which analysis has been performed. If the actual location of the MS run is unknown, a “null” MUST be used as a place holder value, since the ms_run index is referenced elsewhere. If pre-fractionation has been performed, then one or more ms_runs SHOULD be created per assay.
 instrument_ref: If different instruments are used in different runs, instrument_ref can be used to link a specific instrument to a specific run.
-format: Parameter specifying the data format of the external MS data file. If ms_run[n]-format is present, ms_run[n]-id_format SHOULD also be present, following the parameters specified in Table 1.
+format: Parameter specifying the data format of the external MS data file. If ms_run[n]-format is present, ms_run[n]-id_format SHOULD also be present, following Table 1 of the specification, which gives the id format for each file format.
 id_format: Parameter specifying the id format used in the external data file. If ms_run[n]-id_format is present, ms_run[n]-format SHOULD also be present.
 fragmentation_method: The type(s) of fragmentation used in a given ms run.
 scan_polarity: The polarity mode of a given run. Usually only one value SHOULD be given here except for the case of mixed polarity runs.
@@ -557,7 +557,7 @@ MTD	ms_run[1]-format	[MS, MS:1000584, mzML format, ]
 
 [cols="20,80",]
 |============================================================
-|*Description* |The format of the IDs in the MS run file.
+|*Description* |The format of the IDs in the MS run file. Table 1 of the specification gives the id format for each file format, e.g. [MS, MS:1000776, scan number only nativeID format, ] for Andi-MS (netCDF) files.
 |*Type* |Parameter
 |*Mandatory* |False
 |*Example* a|
