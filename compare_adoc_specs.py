@@ -7,7 +7,7 @@ Compares ALL section elements (MTD, SML, SMF, SME) between:
       ../mzTab/specification_document-releases/2_0-Metabolomics-Release/
           mzTab_format_specification_2_0-M_release.adoc
   - mzTab-M v2.1 schema reference:
-      docs/mztabm/modules/developers/partials/mzTab_m_2_1_schema.adoc
+      specification_documents/mzTab_m_2_1_schema.adoc
 
 Output: metadata_comparison.md
 
@@ -31,7 +31,7 @@ DEFAULT_OLD = os.path.join(
     "specification_documents",
     "mzTab_m_2_0_schema.adoc",
 )
-DEFAULT_NEW = os.path.join(SCRIPT_DIR, "docs", "mztabm", "modules", "developers", "partials", "mzTab_m_2_1_schema.adoc")
+DEFAULT_NEW = os.path.join(SCRIPT_DIR, "specification_documents", "mzTab_m_2_1_schema.adoc")
 DEFAULT_OUT = os.path.join(SCRIPT_DIR, "specification_documents", "mzTab_m_2_0_to_2_1_changes.adoc")
 
 
@@ -506,7 +506,9 @@ def render_asciidoc(
     out.append("* Differing cell values are shown in *bold* in the detail rows")
     out.append("")
 
-    # Summary table
+    # Summary table. The changes page of the documentation site includes the
+    # document from here on (tag=body), after its own title and introduction.
+    out.append("// tag::body[]")
     out.append("== Summary")
     out.append("")
     out.append('[cols="4,1,1,1,1,1",options="header"]')
@@ -544,6 +546,7 @@ def render_asciidoc(
         pairs   = match_elements(v20_els, v21_els)
         _render_section(key, pairs, out)
 
+    out.append("// end::body[]")
     return "\n".join(out)
 
 

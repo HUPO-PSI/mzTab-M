@@ -13,10 +13,9 @@ GUIDE_PAGES = MODULES / "users" / "pages" / "guide"
 GUIDE_PARTIALS = MODULES / "users" / "partials" / "guide"
 GUIDE_IMAGES = MODULES / "users" / "images" / "guide"
 USERS_NAV = MODULES / "users" / "nav.adoc"
-SPEC_PARTIAL = (
-    MODULES / "developers" / "partials" / "mzTab_format_specification_2_1-M.adoc"
-)
-SCHEMA_PARTIAL = MODULES / "developers" / "partials" / "mzTab_m_2_1_schema.adoc"
+# The site imports these from specification_documents/ (Antora Collector).
+SPEC_SOURCE = ROOT / "specification_documents" / "mzTab_format_specification_2_1-M.adoc"
+SCHEMA_SOURCE = ROOT / "specification_documents" / "mzTab_m_2_1_schema.adoc"
 
 # Section anchors of the anatomy page that other guide pages link to, in page order.
 ANATOMY_ANCHORS = [
@@ -195,14 +194,14 @@ class GuidePageReferencesTest(unittest.TestCase):
 
     def test_spec_and_schema_anchors_exist(self):
         sources = {
-            "specification": SPEC_PARTIAL.read_text(encoding="utf-8"),
-            "schema": SCHEMA_PARTIAL.read_text(encoding="utf-8"),
+            "specification": SPEC_SOURCE.read_text(encoding="utf-8"),
+            "schema": SCHEMA_SOURCE.read_text(encoding="utf-8"),
         }
         for page in guide_pages():
             for which, anchor in XREF_RE.findall(page.read_text(encoding="utf-8")):
                 self.assertTrue(
                     has_anchor(sources[which], anchor),
-                    f"{page.name}: no [[{anchor}]] in the {which} partial",
+                    f"{page.name}: no [[{anchor}]] in the {which} source",
                 )
 
     def test_guide_xrefs_resolve(self):

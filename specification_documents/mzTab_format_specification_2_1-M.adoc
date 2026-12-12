@@ -9,6 +9,10 @@
 :xrefstyle: short
 :figure-caption: Figure
 :pdf-page-size: A4
+//where the generated includes are: next to this file; Antora sets 'partial$'
+:spec-includes:
+//on the documentation site, this page also answers to developers:specification.adoc
+:page-aliases: specification.adoc
 
 //GitHub specific settings
 ifdef::env-github[]
@@ -650,12 +654,12 @@ Each profile is a strict subset of the ones above it: any file valid under a giv
                  M
 ....
 
-include::mzTab_m_2_1_schema.adoc[]
+include::{spec-includes}mzTab_m_2_1_schema.adoc[]
 
 [[changes-mztabm-2-0-to-2-1]]
 == Changes from mzTab-M version 2.0 to 2.1
 
-include::mzTab_m_2_0_to_2_1_changes.adoc[leveloffset=+1]
+include::{spec-includes}mzTab_m_2_0_to_2_1_changes.adoc[leveloffset=+1]
 
 [[non-supported-use-cases]]
 == Non-supported use cases
