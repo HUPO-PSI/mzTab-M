@@ -20,6 +20,10 @@
 #              blank lines and lines starting with # are ignored. A listed file is
 #              skipped, with a notice, when it is matched by a glob pattern; named
 #              explicitly as the pattern, it is still validated.
+#   RESULTS_FILE
+#              Optional file to which one tab-separated line per validated file is
+#              appended: path, errors, warnings, warnings not tolerated, and the
+#              codes of those with their counts, e.g. "Warn-1041 (3) Warn-2100 (1)".
 #
 # A non-zero validator exit code that is not explained by reported messages
 # (e.g. a parser crash) always fails the file.
@@ -31,6 +35,7 @@ EXTRA_ARGS=("$@")
 FAIL_ON="${FAIL_ON:-warn}"
 TOLERATED_WARNINGS="${TOLERATED_WARNINGS:-}"
 SKIP_LIST="${SKIP_LIST:-}"
+RESULTS_FILE="${RESULTS_FILE:-}"
 read -r -a VALIDATOR_CMD <<< "${VALIDATOR:?VALIDATOR must be set}"
 SUMMARY="${GITHUB_STEP_SUMMARY:-/dev/null}"
 GHA=false
@@ -146,6 +151,17 @@ for file in "${FILES[@]}"; do
     FAILING_WARNS=$((FAILING_WARNS - $(grep -c "^\[Warn-${code}\]" "$OUTPUT")))
   done
   INFOS=$(grep -c '^\[Info-' "$OUTPUT")
+  if [ -n "$RESULTS_FILE" ]; then
+    # the codes of the warnings that are not tolerated, with their counts
+    CODES=$(grep -oE '^\[Warn-[0-9]+\]' "$OUTPUT" | tr -d '[]' | sort | uniq -c |
+      while read -r n code; do
+        case " $TOLERATED_WARNINGS " in
+          *" ${code#Warn-} "*) ;;
+          *) printf '%s (%s) ' "$code" "$n" ;;
+        esac
+      done)
+    printf '%s\t%s\t%s\t%s\t%s\n' "$file" "$ERRORS" "$WARNS" "$FAILING_WARNS" "${CODES% }" >> "$RESULTS_FILE"
+  fi
   $GHA && annotate "$file" "$OUTPUT"
 
   RESULT="✅ passed"

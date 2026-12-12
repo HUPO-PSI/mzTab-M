@@ -14,8 +14,8 @@ against the matching jmzTab-m validator in CI:
   [`2.0/known-invalid.txt`](2.0/known-invalid.txt); the checks skip them with
   a notice.
   `validate-mztab-snapshot.yml` additionally validates them with the 2.1
-  validator, to check backward compatibility. Failures there are reported but
-  do not fail the workflow.
+  validator, to check backward compatibility; errors there fail the
+  `mzTab-M 2.1 validation` check too.
 - **`2.1/`** — files that use mzTab-M **2.1** features (e.g. nullable SMF
   `charge`, `study_variable_group`, `mzTab-profile`). Validated by
   [`validate-mztab-snapshot.yml`](../.github/workflows/validate-mztab-snapshot.yml)
@@ -26,9 +26,13 @@ against the matching jmzTab-m validator in CI:
   Terms are looked up in the vocabulary releases a file declares
   (`cv[n]-version`); a release that cannot be downloaded is a warning, and the
   nearest newer or the latest release is used instead. Validation errors fail
-  a file; warnings (e.g. `Warn-2056` for the tolerated `M+S+F` profile) are
-  reported as annotations only. Files known not to validate yet are listed in
-  [`2.1/known-invalid.txt`](2.1/known-invalid.txt).
+  a file, and the required `mzTab-M 2.1 validation` check. Warnings are
+  annotated and counted by the optional `mzTab-M 2.1 warnings` check: when it
+  fails, a pull request is still mergeable but marked as unstable ("Some checks
+  were not successful"). It does not count `Warn-2056`, the advisory for the
+  tolerated `M+S+F` profile, nor, for the 2.0 files, `Warn-2072`, which says
+  that they are validated by the 2.1 rules. Files known not to validate yet are
+  listed in [`2.1/known-invalid.txt`](2.1/known-invalid.txt).
 
 Each workflow validates only what a change touches: a validation job runs when
 one of the example files it validates changes, and all of them run when the
