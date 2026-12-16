@@ -36,6 +36,14 @@ asciidoc:
 
 antora:
   extensions:
+    # Imports the specification (as the developers page specification.adoc, via
+    # its page-aliases), its generated includes (as partials) and its figures
+    # from specification_documents/, outside the component's start_path; see
+    # ext.collector in docs/mztabm/antora.yml.
+    - require: '@antora/collector-extension'
+    # Gives the imported page an "Edit this page" URL to its source file in
+    # specification_documents/ (must follow the collector).
+    - require: ./docs/extensions/scanned-edit-url.js
     - require: '@antora/lunr-extension'
       index_latest_only: true
 

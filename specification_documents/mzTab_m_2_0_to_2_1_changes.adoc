@@ -12,6 +12,7 @@ Element-by-element comparison of all four mzTab-M sections (MTD, SML, SMF, SME) 
 * ⚠️ *Changed* – one or more fields differ between versions
 * Differing cell values are shown in *bold* in the detail rows
 
+// tag::body[]
 == Summary
 
 [cols="4,1,1,1,1,1",options="header"]
@@ -4359,3 +4360,5 @@ SME	...	opt_global_another_value=some other value	...
 ....
 
 |===
+
+// end::body[]

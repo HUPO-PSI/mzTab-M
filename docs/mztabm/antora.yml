@@ -8,7 +8,40 @@ nav:
   - modules/developers/nav.adoc
   - modules/validation/nav.adoc
   - modules/about/nav.adoc
+# The specification and the documents it includes live in
+# specification_documents/, where the standalone PDF/DOCX/HTML are built from.
+# The Antora Collector extension (antora-playbook.yml) imports them at build
+# time, so they are not copied into this component:
+# - the specification as the developers page mzTab_format_specification_2_1-M.adoc,
+#   which keeps the URL and xrefs of specification.adoc through its page-aliases;
+# - the generated field reference (mzTab_m_2_1_schema.adoc) and v2.0 -> v2.1
+#   comparison (mzTab_m_2_0_to_2_1_changes.adoc) as developers partials, included
+#   by the specification and by schema.adoc and changes.adoc;
+# - the figures (img/) as developers images, so image::img/media/...[] resolves
+#   as it does outside Antora.
+# scan.dir is relative to the repository root, into to this folder.
+ext:
+  collector:
+    scan:
+      - dir: specification_documents
+        files: mzTab_format_specification_2_1-M.adoc
+        into: modules/developers/pages
+      - dir: specification_documents
+        files: mzTab_m_2_1_schema.adoc
+        into: modules/developers/partials
+      - dir: specification_documents
+        files: mzTab_m_2_0_to_2_1_changes.adoc
+        into: modules/developers/partials
+      - dir: specification_documents
+        files: 'img/**'
+        into: modules/developers/images
 asciidoc:
   attributes:
+    # The specification is a standalone document with :toc: left for its
+    # PDF/DOCX/HTML. The site has its own page contents panel, so no in-page TOC.
+    toc: ~
+    # Where the specification finds its includes: next to it outside Antora
+    # (empty, set in its header), the developers partials here.
+    spec-includes: 'partial$'
     # Base name of the generated specification PDF/DOCX attachments
     spec-basename: mzTab_format_specification_2_1-M

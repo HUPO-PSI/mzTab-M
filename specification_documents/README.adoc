@@ -84,66 +84,66 @@ additionally requires PyYAML:
 pip install pyyaml
 ----
 
-==== Updating the Antora Documentation Partials
+==== The Specification on the Antora Documentation Site
 
-The Antora documentation site (`docs/mztabm/`) includes the field reference and
-the specification as AsciiDoc _partials_.  These partials are pre-processed
-versions of the canonical source files and **must be regenerated** whenever
-`schema/mzTab_2_1-M.json` or
-`specification_documents/mzTab_format_specification_2_1-M.adoc` change.
+The documentation site (`docs/mztabm/`) imports the specification from this
+folder as is, with the Antora Collector extension (`ext.collector` in
+`docs/mztabm/antora.yml`):
 
-Use the `gen-docs.sh` helper script in the repository root:
+* `mzTab_format_specification_2_1-M.adoc` becomes the developers page of the
+  specification. Its `:page-aliases: specification.adoc` keeps the URL and the
+  `xref:developers:specification.adoc[]` links of the site working, and its
+  _Edit this page_ link opens this file.
+* `mzTab_m_2_1_schema.adoc` and `mzTab_m_2_0_to_2_1_changes.adoc`, which the
+  specification includes, become developers partials. The specification
+  includes them through `{spec-includes}`, which is empty in its header and
+  `partial$` on the site.
+* `img/` becomes the developers images.
+
+Nothing is copied into `docs/`, so edits to the specification need no
+regeneration step.
+
+==== Regenerating the Generated Documents
+
+Two documents in this folder are generated, and **must be regenerated** with
+the `gen-docs.sh` helper script in the repository root when their sources
+change:
 
 [source,bash]
 ----
-# Regenerate all documents (schema reference, specification partial, and changes comparison)
+# Regenerate all generated documents (and the authoring guide assets)
 ./gen-docs.sh
 
 # Regenerate only the schema reference (after JSON schema edits)
 ./gen-docs.sh --schema
 
-# Regenerate only the specification partial (after spec document edits)
-./gen-docs.sh --spec
-
 # Regenerate only the v2.0→v2.1 element comparison document
 ./gen-docs.sh --changes
 ----
 
-Each mode produces the following output files:
-
 [cols="1,3",options="header"]
 |===
-| Flag | Output files
+| Flag | Output file
 
 | `--schema`
-a|
-* `docs/mztabm/modules/developers/partials/mzTab_m_2_1_schema.adoc` (Antora partial)
-* `specification_documents/mzTab_m_2_1_schema.adoc` (include target for the standalone spec)
-
-| `--spec`
-| `docs/mztabm/modules/developers/partials/mzTab_format_specification.adoc`
+| `specification_documents/mzTab_m_2_1_schema.adoc`, from `schema/mzTab_2_1-M.json`
 
 | `--changes`
-a|
-* `specification_documents/mzTab_m_2_0_to_2_1_changes.adoc` (standalone comparison document)
-* `docs/mztabm/modules/developers/partials/mzTab_m_2_0_to_2_1_changes.adoc` (Antora partial)
+| `specification_documents/mzTab_m_2_0_to_2_1_changes.adoc`
 |===
 
 The `--changes` mode requires `compare_adoc_specs.py` (repository root) and compares
 `specification_documents/mzTab_m_2_0_schema.adoc` (v2.0 reference) against
-`docs/mztabm/modules/developers/partials/mzTab_m_2_1_schema.adoc` (current v2.1 field reference).
+`specification_documents/mzTab_m_2_1_schema.adoc` (current v2.1 field reference).
 Run `--schema` first if the JSON schema was updated before running `--changes`.
 
 After running the script, commit the updated files:
 
 [source,bash]
 ----
-git add docs/mztabm/modules/developers/partials/mzTab_m_2_1_schema.adoc \
-        docs/mztabm/modules/developers/partials/mzTab_format_specification.adoc \
-        docs/mztabm/modules/developers/partials/mzTab_m_2_0_to_2_1_changes.adoc \
-        specification_documents/mzTab_m_2_1_schema.adoc \
+git add specification_documents/mzTab_m_2_1_schema.adoc \
         specification_documents/mzTab_m_2_0_to_2_1_changes.adoc
-git commit -m "docs: regenerate Antora partials"
+git commit -m "docs: regenerate generated documents"
 git push
 ----
 

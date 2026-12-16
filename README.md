@@ -231,14 +231,24 @@ java -jar jmztabm-cli-<VERSION>.jar -c examples/MTBLS263.mztab -l Info
 
 ## Documentation Workflow
 
-The Antora documentation site (`docs/mztabm/`) contains auto-generated
-files that **must be regenerated and committed** whenever their sources
-change:
+The specification has a single source,
+`specification_documents/mzTab_format_specification_2_1-M.adoc`. The PDF, DOCX
+and HTML are built from it, and the documentation site (`docs/mztabm/`) imports
+it as is at build time with the
+[Antora Collector extension](https://gitlab.com/antora/antora-collector-extension)
+(`ext.collector` in `docs/mztabm/antora.yml`), together with the generated
+documents it includes and its figures (`specification_documents/img/`). Nothing
+is copied into `docs/`, and its *Edit this page* link opens the source file in
+`specification_documents/`. Edit the specification there and commit; there is
+nothing to regenerate.
 
-| Partial | Source |
+Some files are generated and **must be regenerated and committed** whenever
+their sources change:
+
+| Generated file | Source |
 |---|---|
-| `docs/mztabm/modules/developers/partials/mzTab_m_2_1_schema.adoc` | `schema/mzTab_2_1-M.json` |
-| `docs/mztabm/modules/developers/partials/mzTab_format_specification_2_1-M.adoc` | `specification_documents/mzTab_format_specification_2_1-M.adoc` |
+| `specification_documents/mzTab_m_2_1_schema.adoc` (field reference) | `schema/mzTab_2_1-M.json` |
+| `specification_documents/mzTab_m_2_0_to_2_1_changes.adoc` (v2.0 → v2.1 comparison) | `specification_documents/mzTab_m_2_0_schema.adoc` and the field reference |
 | `docs/mztabm/modules/users/images/guide/*.svg` and `docs/mztabm/modules/users/partials/guide/*.adoc` (authoring guide diagrams and snippets) | the example files listed in `docs/tools/guide_assets/config.py` |
 
 The helper script `gen-docs.sh` (repository root) regenerates them.
@@ -251,11 +261,11 @@ After editing `schema/mzTab_2_1-M.json` run:
 ./gen-docs.sh --schema
 ```
 
-After editing
-`specification_documents/mzTab_format_specification_2_1-M.adoc` run:
+Then regenerate the v2.0 → v2.1 comparison, which is built from the field
+reference:
 
 ``` bash
-./gen-docs.sh --spec
+./gen-docs.sh --changes
 ```
 
 After editing an example file that the authoring guide uses (the files listed
@@ -276,14 +286,14 @@ To regenerate everything at once:
 ./gen-docs.sh
 ```
 
-Then stage and commit the updated partials:
+Then stage and commit the updated files:
 
 ``` bash
-git add docs/mztabm/modules/developers/partials/mzTab_m_2_1_schema.adoc \
-        docs/mztabm/modules/developers/partials/mzTab_format_specification_2_1-M.adoc \
+git add specification_documents/mzTab_m_2_1_schema.adoc \
+        specification_documents/mzTab_m_2_0_to_2_1_changes.adoc \
         docs/mztabm/modules/users/images/guide \
         docs/mztabm/modules/users/partials/guide
-git commit -m "docs: regenerate Antora partials"
+git commit -m "docs: regenerate generated documents"
 git push
 ```
 
@@ -313,7 +323,7 @@ The generated site is written to `build/site/`.
 While the specification is still in progress, `docs/mztabm/antora.yml`
 carries `prerelease: -dev`. To publish a dated snapshot:
 
-1.  Regenerate the partials if needed (`./gen-docs.sh`).
+1.  Regenerate the generated documents if needed (`./gen-docs.sh`).
 2.  Commit and push your changes to `main`.
 3.  On GitHub, go to **Releases → Draft a new release**.
 4.  Choose a pre-release tag (e.g. `v2.1.0-beta.1`), check **Set as a
@@ -334,7 +344,7 @@ versions remain browsable on the published site alongside `main`
 #### Pre-release checklist
 
 -   [ ] All issues and PRs for the milestone are merged to `main`.
--   [ ] Regenerate and commit the documentation partials (`./gen-docs.sh`).
+-   [ ] Regenerate and commit the generated documents (`./gen-docs.sh`).
 -   [ ] Update `docs/mztabm/antora.yml`: set the final `version:` value and
         remove or comment out the `prerelease:` line.
 -   [ ] Commit: `git commit -am "release: bump antora version to 2.1.0"`.
