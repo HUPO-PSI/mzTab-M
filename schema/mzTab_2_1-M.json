@@ -65,7 +65,7 @@
           "anyOf": [
             {
               "items": {
-                "$ref": "#/$defs/Parameter"
+                "$ref": "#/$defs/ExtendedParameter"
               },
               "type": "array"
             },
@@ -489,7 +489,7 @@
             "enforcement_level": "required",
             "maximum": null,
             "minimum": null,
-            "pattern": "COM",
+            "pattern": "^COM$",
             "required": true,
             "value_constraint": null
           }
@@ -1184,7 +1184,7 @@
             "enforcement_level": "required",
             "maximum": null,
             "minimum": null,
-            "pattern": "MTD",
+            "pattern": "^MTD$",
             "required": true,
             "value_constraint": null
           }
@@ -1211,12 +1211,12 @@
           "non_indexed_list_value": false,
           "object_level_value": false,
           "referenced_field_name": null,
-          "title": "Mztab Version",
+          "title": "MzTab Version",
           "validation_policy": {
             "enforcement_level": "required",
             "maximum": null,
             "minimum": null,
-            "pattern": "^\\d{1}\\.\\d{1}\\.\\d{1}-[A-Z]{1}$",
+            "pattern": "^\\d{1,2}\\.\\d{1,2}\\.\\d{1,2}-[A-Z]$",
             "required": true,
             "value_constraint": null
           }
@@ -1830,7 +1830,7 @@
           "validation_policy": {
             "enforcement_level": "required",
             "maximum": null,
-            "minimum": null,
+            "minimum": 1,
             "pattern": null,
             "required": true,
             "value_constraint": null
@@ -1878,7 +1878,7 @@
           "anyOf": [
             {
               "items": {
-                "$ref": "#/$defs/Parameter"
+                "$ref": "#/$defs/ExtendedParameter"
               },
               "type": "array"
             },
@@ -2066,7 +2066,7 @@
           "validation_policy": {
             "enforcement_level": "required",
             "maximum": null,
-            "minimum": 1,
+            "minimum": null,
             "pattern": null,
             "required": null,
             "value_constraint": null
@@ -2101,7 +2101,7 @@
           "validation_policy": {
             "enforcement_level": "required",
             "maximum": null,
-            "minimum": 1,
+            "minimum": null,
             "pattern": null,
             "required": null,
             "value_constraint": null
@@ -2610,7 +2610,7 @@
             "enforcement_level": "required",
             "maximum": null,
             "minimum": null,
-            "pattern": "^global|ms_run\\[\\d+\\]|assay\\[\\d+\\]|study_variable\\[\\d+\\]",
+            "pattern": "^(global|ms_run\\[[1-9][0-9]*\\]|assay\\[[1-9][0-9]*\\]|study_variable\\[[1-9][0-9]*\\])$",
             "required": true,
             "value_constraint": null
           }
@@ -2639,7 +2639,7 @@
             "maximum": null,
             "minimum": null,
             "pattern": null,
-            "required": false,
+            "required": null,
             "value_constraint": null
           }
         },
@@ -2770,6 +2770,9 @@
           "anyOf": [
             {
               "type": "string"
+            },
+            {
+              "type": "null"
             }
           ],
           "default": "",
@@ -2786,7 +2789,7 @@
             "maximum": null,
             "minimum": null,
             "pattern": null,
-            "required": true,
+            "required": null,
             "value_constraint": null
           }
         },
@@ -3179,7 +3182,7 @@
           "anyOf": [
             {
               "items": {
-                "$ref": "#/$defs/Parameter"
+                "$ref": "#/$defs/ExtendedParameter"
               },
               "type": "array"
             },
@@ -3452,7 +3455,7 @@
             "enforcement_level": "required",
             "maximum": null,
             "minimum": null,
-            "pattern": "SME",
+            "pattern": "^SME$",
             "required": true,
             "value_constraint": null
           },
@@ -3476,7 +3479,7 @@
             "enforcement_level": "required",
             "maximum": null,
             "minimum": null,
-            "pattern": "SEH",
+            "pattern": "^SEH$",
             "required": true,
             "value_constraint": null
           },
@@ -3542,7 +3545,7 @@
             "maximum": null,
             "minimum": null,
             "pattern": null,
-            "required": false,
+            "required": null,
             "value_constraint": null
           }
         },
@@ -3575,7 +3578,7 @@
             "maximum": null,
             "minimum": null,
             "pattern": null,
-            "required": false,
+            "required": null,
             "value_constraint": null
           }
         },
@@ -3608,7 +3611,7 @@
             "maximum": null,
             "minimum": null,
             "pattern": null,
-            "required": false,
+            "required": null,
             "value_constraint": null
           }
         },
@@ -3802,7 +3805,7 @@
           "anyOf": [
             {
               "type": "string",
-              "pattern": "^\\[\\d*M([+-][\\w\\d]+)*\\]\\d*[+-]$"
+              "pattern": "^\\[[0-9]*M([+-][A-Za-z0-9]+)*\\][0-9]*[+-]$"
             },
             {
               "type": "null"
@@ -3828,7 +3831,7 @@
             "enforcement_level": "required",
             "maximum": null,
             "minimum": null,
-            "pattern": "^\\[\\d*M([+-][\\w\\d]+)*\\]\\d*[+-]$",
+            "pattern": null,
             "required": null,
             "value_constraint": null
           }
@@ -3839,7 +3842,8 @@
               "type": "number"
             },
             {
-              "const": "NaN"
+              "const": "NaN",
+              "type": "string"
             },
             {
               "type": "null"
@@ -3862,7 +3866,7 @@
             "maximum": null,
             "minimum": null,
             "pattern": null,
-            "required": false,
+            "required": null,
             "value_constraint": null
           },
           "description": "The experimental mass/charge value for the precursor ion. If multiple adduct forms have been combined into a single identification event/search, then a single value e.g. for the protonated form SHOULD be reported here."
@@ -3894,7 +3898,7 @@
             "maximum": null,
             "minimum": null,
             "pattern": null,
-            "required": false,
+            "required": null,
             "value_constraint": null
           }
         },
@@ -3904,7 +3908,8 @@
               "type": "number"
             },
             {
-              "const": "NaN"
+              "const": "NaN",
+              "type": "string"
             },
             {
               "type": "null"
@@ -3922,13 +3927,13 @@
           "mztab_example": null,
           "referenced_field_name": null,
           "referenced_section": null,
-          "title": "Theoretical Mass To Charge",
+          "title": "Theoretical Mass to Charge",
           "validation_policy": {
             "enforcement_level": "required",
             "maximum": null,
             "minimum": null,
             "pattern": null,
-            "required": false,
+            "required": null,
             "value_constraint": null
           }
         },
@@ -3948,7 +3953,7 @@
           "default": null,
           "description": "Reference to the spectrum in a spectrum file that supports the identification, for example a fragmentation spectrum. Each reference MUST have one of two forms:\n\n* `ms_run[n]:{SPECTRA_REF}`, where `{SPECTRA_REF}` is a spectrum identifier in the format declared by `ms_run[n]-id_format` (see <<use-of-identifiers-for-input-spectra-to-a-search>>), including references to chromatograms where these are used to inform identification. The whole of `{SPECTRA_REF}` MUST conform to that format; there MUST NOT be other characters before or after it.\n* `ms_run[n]` alone, when no spectrum was used for the identification. It names the ms_run to which the identification is mapped, e.g. `ms_run[1]`.\n\nIn both forms, `ms_run[n]` MUST be defined in the metadata section. If a separate spectrum file has been used for the fragmentation spectrum, it MUST be reported in the metadata section as an additional ms_run. Multiple references MUST be given as a `\\|` delimited list, for the (rare) cases in which search engines have combined or aggregated multiple spectra in advance of the search to make identifications. There MUST NOT be whitespace around the `\\|` and `:` separators; whitespace inside `{SPECTRA_REF}` is allowed only where its format defines it (e.g. `controllerType=0 controllerNumber=1 scan=5`).",
           "examples": [
-              "ms_run[1]:index=5"
+            "ms_run[1]:index=5"
           ],
           "ignore": false,
           "list_concatenation_str": "|",
@@ -3960,9 +3965,9 @@
           "validation_policy": {
             "enforcement_level": "required",
             "maximum": null,
-            "minimum": 1,
+            "minimum": null,
             "pattern": null,
-            "required": false,
+            "required": null,
             "value_constraint": null
           }
         },
@@ -3993,7 +3998,7 @@
             "maximum": null,
             "minimum": null,
             "pattern": null,
-            "required": false,
+            "required": null,
             "value_constraint": null
           }
         },
@@ -4024,7 +4029,7 @@
             "maximum": null,
             "minimum": null,
             "pattern": null,
-            "required": false,
+            "required": null,
             "value_constraint": null
           }
         },
@@ -4037,7 +4042,8 @@
                     "type": "number"
                   },
                   {
-                    "const": "NaN"
+                    "const": "NaN",
+                    "type": "string"
                   },
                   {
                     "type": "null"
@@ -4101,7 +4107,7 @@
             "maximum": null,
             "minimum": null,
             "pattern": null,
-            "required": false,
+            "required": null,
             "value_constraint": "positive-integer"
           }
         },
@@ -4171,7 +4177,7 @@
             "enforcement_level": "required",
             "maximum": null,
             "minimum": null,
-            "pattern": "SMF",
+            "pattern": "^SMF$",
             "required": true,
             "value_constraint": null
           },
@@ -4195,7 +4201,7 @@
             "enforcement_level": "required",
             "maximum": null,
             "minimum": null,
-            "pattern": "SFH",
+            "pattern": "^SFH$",
             "required": true,
             "value_constraint": null
           },
@@ -4262,7 +4268,7 @@
             "maximum": null,
             "minimum": null,
             "pattern": null,
-            "required": false,
+            "required": null,
             "value_constraint": "non-negative-integer"
           }
         },
@@ -4337,7 +4343,7 @@
           "anyOf": [
             {
               "type": "string",
-              "pattern": "^\\[\\d*M([+-][\\w\\d]+)*\\]\\d*[+-]$"
+              "pattern": "^\\[[0-9]*M([+-][A-Za-z0-9]+)*\\][0-9]*[+-]$"
             },
             {
               "type": "null"
@@ -4403,7 +4409,8 @@
               "type": "number"
             },
             {
-              "const": "NaN"
+              "const": "NaN",
+              "type": "string"
             },
             {
               "type": "null"
@@ -4427,7 +4434,7 @@
             "maximum": null,
             "minimum": null,
             "pattern": null,
-            "required": false,
+            "required": null,
             "value_constraint": null
           }
         },
@@ -4458,7 +4465,7 @@
             "maximum": null,
             "minimum": null,
             "pattern": null,
-            "required": false,
+            "required": null,
             "value_constraint": null
           }
         },
@@ -4468,7 +4475,8 @@
               "type": "number"
             },
             {
-              "const": "NaN"
+              "const": "NaN",
+              "type": "string"
             },
             {
               "type": "null"
@@ -4502,7 +4510,8 @@
               "type": "number"
             },
             {
-              "const": "NaN"
+              "const": "NaN",
+              "type": "string"
             },
             {
               "type": "null"
@@ -4536,7 +4545,8 @@
               "type": "number"
             },
             {
-              "const": "NaN"
+              "const": "NaN",
+              "type": "string"
             },
             {
               "type": "null"
@@ -4573,7 +4583,8 @@
                     "type": "number"
                   },
                   {
-                    "const": "NaN"
+                    "const": "NaN",
+                    "type": "string"
                   },
                   {
                     "type": "null"
@@ -4674,7 +4685,7 @@
             "enforcement_level": "required",
             "maximum": null,
             "minimum": null,
-            "pattern": "SML",
+            "pattern": "^SML$",
             "required": true,
             "value_constraint": null
           },
@@ -4705,7 +4716,7 @@
             "enforcement_level": "required",
             "maximum": null,
             "minimum": null,
-            "pattern": "SMH",
+            "pattern": "^SMH$",
             "required": true,
             "value_constraint": null
           },
@@ -5088,7 +5099,8 @@
                     "type": "number"
                   },
                   {
-                    "const": "NaN"
+                    "const": "NaN",
+                    "type": "string"
                   },
                   {
                     "type": "null"
@@ -5129,7 +5141,7 @@
           "anyOf": [
             {
               "items": {
-                "pattern": "^\\[\\d*M([+-][\\w\\d]+)*\\]\\d*[+-]$",
+                "pattern": "^\\[[0-9]*M([+-][A-Za-z0-9]+)*\\][0-9]*[+-]$",
                 "type": "string"
               },
               "type": "array"
@@ -5233,7 +5245,8 @@
               "type": "number"
             },
             {
-              "const": "NaN"
+              "const": "NaN",
+              "type": "string"
             },
             {
               "type": "null"
@@ -5257,7 +5270,7 @@
             "maximum": null,
             "minimum": null,
             "pattern": null,
-            "required": false,
+            "required": null,
             "value_constraint": null
           }
         },
@@ -5270,7 +5283,8 @@
                     "type": "number"
                   },
                   {
-                    "const": "NaN"
+                    "const": "NaN",
+                    "type": "string"
                   },
                   {
                     "type": "null"
@@ -5316,7 +5330,8 @@
                     "type": "number"
                   },
                   {
-                    "const": "NaN"
+                    "const": "NaN",
+                    "type": "string"
                   },
                   {
                     "type": "null"
@@ -5362,7 +5377,8 @@
                     "type": "number"
                   },
                   {
-                    "const": "NaN"
+                    "const": "NaN",
+                    "type": "string"
                   },
                   {
                     "type": "null"
@@ -5634,12 +5650,15 @@
         },
         "name": {
           "allow_multiple": false,
-          "oneOf": [
+          "anyOf": [
             {
               "type": "string"
             },
             {
               "$ref": "#/$defs/Parameter"
+            },
+            {
+              "type": "null"
             }
           ],
           "default": null,
@@ -5969,7 +5988,7 @@
             "pattern": null,
             "required": null,
             "value_constraint": null
-          }, 
+          },
           "examples": [
             "....\nMTD\tstudy_variable_group[1]-datatype\txsd:string\nMTD\tstudy_variable_group[4]-datatype\tParameter\n\nCOM\teach group lists its member study variables (top-down link):\nMTD\tstudy_variable_group[1]-study_variable_refs\tstudy_variable[1]\nMTD\tstudy_variable_group[4]-study_variable_refs\tstudy_variable[2]| study_variable[3]\n\nCOM\tplain string value:\nMTD\tstudy_variable[1]\tMale\n\nCOM\tuser-defined Parameter value:\nMTD\tstudy_variable[2]\t[,,Male,]\n\nCOM\tCV Parameter value:\nMTD\tstudy_variable[3]\t[NCIT, NCIT:C20197, Male, ]\n...."
           ]
